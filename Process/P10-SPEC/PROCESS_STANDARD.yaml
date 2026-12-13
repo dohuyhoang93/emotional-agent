@@ -1,0 +1,192 @@
+# SDD v3.1.1 Process Standard — Emotional-Agent
+# Port cấu trúc từ THEMA; nội dung miền viết lại. Không mang lịch sử upstream.
+schema_version: 2.0.0
+artifact_type: PROCESS_STANDARD
+artifact_id: P10-SPEC
+representation:
+  schema: PROCESS_STANDARD_STRUCTURED
+  schema_version: 2.0.0
+  note: Markdown tables parsed into YAML arrays/mappings; P1-P4 semantics unchanged.
+metadata:
+  process_id: P10-SPEC
+  standard_version: 1.0.0
+  yaml_schema: PROCESS_STANDARD_STRUCTURED/2.0.0
+  owner: Human Architect / Project Owner
+  applicable_sdd_guide_version: 3.1.1
+  risk_tier_domain: T2 / SNN-RL Research (Emotional-Agent)
+  approved_by: '`pending_human_signature` (SDD-PORT-2026-001)'
+  clarification: '`SDD-PORT-2026-001` (2026-12-13) — port cấu trúc SDD v3.1.1 sang Emotional-Agent; P1–P4, Activity 0 và §13 giữ nguyên ngữ nghĩa, nội dung miền được viết lại.'
+standard:
+  control:
+    process_id: P10-SPEC
+    standard_version: 1.0.0
+    owner: Human Architect / Project Owner
+    applicable_sdd_guide_version: 3.1.1
+    risk_tier_domain: T2 / SNN-RL Research (Emotional-Agent)
+    approved_by: '`pending_human_signature` (SDD-PORT-2026-001)'
+    clarification: '`SDD-PORT-2026-001` (2026-12-13) — port cấu trúc SDD v3.1.1 sang Emotional-Agent; P1–P4, Activity 0 và §13 giữ nguyên ngữ nghĩa, nội dung miền được viết lại.'
+  purpose:
+    process_objective: Đặc tả chính xác **hệ thống phải làm gì, không được làm gì và phải giữ bất biến nào** (bao gồm state machine, permission/tenancy, D01/D02, xử lý lỗi, 4 kịch bản và observability/evaluation) dựa trên `REQ`, `ADR` và `SFMECA` đã được ratify tại `G3`.
+    expected_outcome: '`Documents/Specifications/SPEC-*.md` ở trạng thái `Draft` sẵn sàng cho `P11-SPEC-REVIEW`.'
+  preconditions:
+    required_previous_process_status: '`P09-G3` `completed`.'
+    required_gate: '`G3` (`GATE-*-G3.yaml` `status: approved`).'
+    input_artifact_ids_versions: '`REQ` baseline, `ADR` baseline, `SFMECA` baseline, `GATE-*-G3.yaml`, `Governance/QGP/DOMAIN_PACKS/snn-rl-research.md`, `specs/context_schema.yaml`, `specs/multi_agent_audit.yaml` (nếu liên quan).'
+    upstream_input_binding: mọi output đã Gate duyệt của process trước và TẤT CẢ process liên quan trước đó là nguyên liệu đầu vào; danh sách tường minh + ID/version/SHA256 ở §13.1.
+    required_hashes: SHA256 của `REQ`, `ADR`, `SFMECA` khớp `GATE-*-G3.yaml`.
+    required_environment_permissions: Quyền đọc codebase & hồ sơ; quyền ghi `Documents/Specifications/` và `Process/P10-SPEC/RUNS/`.
+  scope:
+    in_scope: Actor, use case, preconditions, main/error flows, business rules, state transitions, D01/D02/D04, API/schema contracts, 4 Scenario Classes (Happy/Related/Edge/Conflict), 4 nhóm quy tắc (Must Achieve/Must Not Do/Must Not Violate/Must Not Exceed), observability/eval criteria, giải quyết các item `30 <= RPN < 60`.
+    out_of_scope: Viết mã nguồn hoặc test implementation; tự mở rộng feature ngoài `REQ` baseline.
+    allowed_actions: Soạn `SPEC-*.md` mới trong `Documents/Specifications/`.
+    forbidden_actions: Mô tả chỉ happy path mà bỏ qua hành vi bị cấm; che điểm chưa xác định bằng giả định ngầm; sửa `REQ`/`ADR`/`SFMECA` tại chỗ.
+  parameters:
+    P1:
+      label: Must Achieve
+      items:
+      - id: P10-P1-01
+        rule: 'Đầy đủ các thành phần §4.10 SDD v3: traceability, actor/flow, state transitions, error conditions, D01/D02/D04, AC, 4 Scenario Classes, P1–P4 hành vi, observability'
+        measurement: Checklist 100% mục trong `SPEC-*.md`
+        evidence: SPEC-*.md
+        severity: HIGH
+      - id: P10-P1-02
+        rule: 'Đặc tả tường minh **hành vi bị cấm** (vd: không dùng attribute mutable làm ID episode, không ghi metric tổng hợp từ giá trị đã rollback, không hard-delete kết quả đã công bố, không báo `success` khi transaction rollback, không làm mất audit trail)'
+        measurement: Mục Forbidden Behaviors / Invariants trong `SPEC-*.md`
+        evidence: SPEC-*.md
+        severity: BLOCKER
+      - id: P10-P1-03
+        rule: Toàn bộ mitigation của SFMECA `RPN >= 60` và `30 <= RPN < 60` được ánh xạ thành hành vi kiểm chứng được trong SPEC
+        measurement: Bảng ánh xạ `SFMECA ID -> SPEC Rule`
+        evidence: SPEC-*.md
+        severity: HIGH
+    P2:
+      label: Must Not Do
+      items:
+      - id: P10-P2-01
+        forbidden_action: Bám quá mức vào chi tiết code nội bộ hoặc dùng giả định chưa xác minh thay cho dữ kiện
+        detection_method: Review kiểm tra mục Assumptions & Open Questions
+        evidence: REVIEW-SPEC-*.md
+        severity: MEDIUM
+    P3:
+      label: Must Not Violate
+      items:
+      - id: P10-P3-01
+        invariant: '`TheusEngine.edit()` MUST lấy `self._core.state.version` TRƯỚC `yield` và không gọi property `self.state` sau `yield` (INC-032)'
+        verification_method: Đọc `../theus/theus/engine.py::edit()`; test hồi quy `tests/test_engine_edit_contract.py` phải fail nếu property `state` được gọi trong write-path
+        evidence: '`P10-SPEC` run record + artifact được review'
+        severity: BLOCKER
+      - id: P10-P3-02
+        invariant: Tensor/model/optimizer/buffer lớn gắn vào Domain Context MUST có tiền tố `heavy_` để giữ Zero-Copy (AGENTS.md §9.1)
+        verification_method: Rà tên trường trong `src/core/context.py`, `src/core/snn_context_theus.py`, `src/models/`; grep tensor không có `heavy_`
+        evidence: '`P10-SPEC` run record + artifact được review'
+        severity: BLOCKER
+      - id: P10-P3-03
+        invariant: Process MUST trả delta tối thiểu thay vì clone/trả toàn bộ domain dict (INC-030 — tránh latency O(N²))
+        verification_method: Đọc `return` của `@process`; đo commit latency khi số trường context tăng
+        evidence: '`P10-SPEC` run record + artifact được review'
+        severity: HIGH
+      - id: P10-P3-04
+        invariant: 'Metric MUST phản ánh đúng nguồn: `avg_reward != 0` khi `avg_wall_hit_count > 0`; cấm ghi metric tổng hợp từ giá trị mặc định/đã rollback'
+        verification_method: Đối chiếu `results/**/metrics.jsonl` với log episode; chạy sanity và kiểm `avg_reward`, `debug_q_table_size`, `neural_loss`
+        evidence: '`P10-SPEC` run record + artifact được review'
+        severity: BLOCKER
+    P4:
+      label: Must Not Exceed
+      items:
+      - id: P10-P4-01
+        limit: Không vượt phạm vi `REQ` & `ADR` baseline đã duyệt ở `G1/G3`
+        measurement_method: Truy vết 100% quy tắc SPEC về REQ/ADR
+        evidence: Bảng traceability trong `SPEC-*.md`
+        severity: HIGH
+  activities:
+  - step: 0
+    title: Instantiate & Freeze Living Standard (hoạt động 0 — bắt buộc)
+    description: tạo bản instantiate cho run hiện tại từ input đã Gate duyệt + role SDD + FEEDBACK + OCAP; ghi `standard_version`, `derived_from`, diff; tính SHA256 và đóng băng **trước** mọi hoạt động dưới đây. Instantiate sau hoạt động ⇒ run `INVALID`.
+  - step: 1
+    text: Xác minh `GATE-*-G3.yaml` và SHA256 các baseline nguồn.
+  - step: 2
+    text: Ánh xạ toàn bộ yêu cầu `REQ`, quyết định `ADR`, và mitigation `SFMECA` sang đặc tả hành vi.
+  - step: 3
+    text: Soạn `Documents/Specifications/SPEC-*.md` bao phủ 4 Scenario Classes và hành vi bị cấm.
+  - step: 4
+    text: Tính SHA256, lưu Run log `P10`, cập nhật `PROJECT_STATE.yaml` (`review_pending`) và `HANDOFF.yaml` cho `P11-SPEC-REVIEW`.
+  outputs:
+    artifact_ids_types: '`Documents/Specifications/SPEC-*.md`, `Process/P10-SPEC/RUNS/RUN-*.yaml`.'
+    required_sections_fields: Đủ các mục §4.10 SDD v3 + bảng ánh xạ SFMECA/REQ/ADR.
+    required_hash: SHA256 của `SPEC-*.md`.
+  acceptance_criteria:
+  - SPEC truy nguyên đầy đủ từ `REQ`, `ADR`, `SFMECA`.
+  - Mọi AC đo được và có cả hành vi bị cấm lẫn 4 Scenario Classes.
+  - SHA256, state và handoff đã cập nhật.
+  review_requirements:
+    independent_reviewer: '`P11-SPEC-REVIEW` (độc lập, read-only).'
+    read_only_requirement: Có.
+    review_checklist: §4.11 SDD v3 + QGP `G3/G4` dimensions.
+    required_qa_verdict_severity: '`PASS` hoặc `PASS_WITH_CONDITIONS` (0 `BLOCKER/HIGH`).'
+  ocap:
+    violation_counter_key: '`<CYCLE>-P10-<PARAMETER_ID>` (lưu tại `PROJECT_STATE.ocap.parameter_counters`; tăng tích lũy mọi run; chỉ OCAP/Human reset — §13.2)'
+    third_violation_action: Block process, lập `OCAP-*.md`.
+    immediate_block_conditions: Vi phạm invariants repo hoặc sửa baseline nguồn tại chỗ.
+    human_clearance_authority: Đỗ Huy Hoàng (Human Architect & Product Owner).
+  stop_conditions:
+  - Phát hiện mâu thuẫn giữa `REQ`, `ADR`, `SFMECA` chưa giải quyết (kích hoạt `FEEDBACK`).
+  handoff:
+    next_process_id: P11-SPEC-REVIEW
+    required_input_for_next_process: '`SPEC-*.md` + SHA256, các baseline `REQ/ADR/SFMECA` + hashes.'
+    restrictions: Không tạo `Test Design` hay `TASK` trước khi `P12-G4` hoàn tất.
+  input_binding:
+    statement: Process `P10-SPEC` MUST lấy **output đã Gate phê duyệt** của process liền trước và **TẤT CẢ process liên quan trước đó** làm nguyên liệu đầu vào. Không được chỉ dựa vào process liền trước và không được suy diễn thay thế output còn thiếu.
+    items:
+    - source: P01-REQ
+      artifacts:
+      - REQ-*.md
+      condition: G1 approved
+    - source: P04-ADR
+      artifacts:
+      - ADR-*.md
+      condition: G2 approved
+    - source: P07-SFMECA
+      artifacts:
+      - SFMECA-*.md
+      condition: G3 approved
+    - source: P09-G3
+      artifacts:
+      - GATE-*-G3.yaml
+      condition: G3 approved (risk accepted, ADR ratified)
+    rules:
+    - Thiếu bất kỳ input nào ⇒ process `Blocked`; không được chạy.
+    - Input phải đúng version + SHA256 khớp Gate gần nhất; artifact đổi ⇒ input hết hiệu lực.
+    - Run log MUST ghi bảng input binding đã xác minh (process, artifact, version, SHA256, gate).
+    - Khi upstream bị đánh dấu **FEEDBACK**, input của nó không còn hợp lệ cho tới khi chạy lại + ký lại Gate.
+    minimum_gate: G3
+  counter_policy:
+    rules:
+    - Mỗi `parameter_id` (P1–P4) có **một biến đếm vi phạm tích lũy** tại `PROJECT_STATE.ocap.parameter_counters["<CYCLE>/<PROCESS>/<PARAMETER_ID>"]`.
+    - Mỗi vi phạm — ở **mọi run**, không chỉ run hiện tại — MUST tăng counter thêm 1 và cập nhật `last_violation`, `last_run`, `severity`.
+    - Chạm ngưỡng **3** → dừng process, đặt `ocap.status = blocked`, lập `Documents/OCAP/OCAP-*.md`. Vi phạm lần 1 gây nguy cơ mất dữ liệu/lộ secret/vượt quyền/sửa baseline/APR trái phép → block ngay.
+    - '**Chỉ OCAP (Human clearance authority) được reset counter**, sau khi remediation được xác minh và Human phê duyệt; ghi `ocap.reset_ledger` (counter_key, reset_by, reset_at, reason, evidence SHA256, ocap_id).'
+    - Agent/tác nhân tạo artifact **KHÔNG ĐƯỢC** tự reset, tự xóa counter hoặc tự đóng OCAP.
+  feedback_cascade:
+    rules:
+    - Khi process này hoặc process sau phát hiện output của một process trước sai bản chất, MUST mở `Documents/Feedback/FBK-*.md` và đặt `feedback.status = blocked`.
+    - FBK MUST chỉ rõ **chuỗi nguyên nhân gốc** và đánh dấu `feedback` lên **mọi process trước đó có liên quan đóng góp vào lỗi**, không chỉ process liền trước.
+    - FBK MUST được phát hành (ID, root_cause_chain, affected_processes, artifact/hash liên quan, hành động khắc phục, danh sách Gate/hash phải ký lại).
+    - Các process bị đánh dấu MUST chạy lại bằng Run mới và ký lại Gate bị ảnh hưởng trước khi được dùng làm input hợp lệ trở lại.
+    - 'Ví dụ: `P14-TEST-DESIGN-REVIEW` `BLOCKED` output của `P13` do lỗi bắt nguồn từ `P10-SPEC` ⇒ FBK đánh dấu cả `P13` **và** `P10` (cùng các process liên quan), không chỉ `P13`.'
+  living_standard:
+    rules:
+    - rule: '`PROCESS_STANDARD.yaml` **không phải tài liệu tạo một lần**. Mỗi run MUST tái lập (instantiate) standard **trước hoạt động nghiệp vụ đầu tiên** (hoạt động 0) từ:'
+      sources:
+      - Output đã **Gate approve** của process trước và các process liên quan (theo §13.1).
+      - '**Role SDD tối cao:** `AGENTS.md` + SDD Guide + `Governance/QGP/` Profile/Domain Pack + invariants.'
+      - '**FEEDBACK** đang active (§13.3).'
+      - '**OCAP** đang active hoặc vừa reset (§13.2).'
+    - rule: 'Bản instantiate MUST ghi: `standard_version` mới (semver), `derived_from` (process/artifact/gate/hash + FBK/OCAP ID) và diff so với bản trước.'
+    - rule: Bản instantiate là **artifact mở run (hoạt động 0)**, MUST được tạo **trước hoạt động nghiệp vụ đầu tiên**, đóng băng và ghi `instantiate_sha256`; **không phải output tạo sau khi đã thực thi**.
+    - rule: Reviewer độc lập MUST kiểm tra bản instantiate phản ánh đúng input + FEEDBACK + OCAP trước khi process được coi là `PASS`; với process review, người kiểm MUST khác executor của run review (hoặc Human).
+provenance:
+  ported_from: thema SDD v3.1.1 PROCESS_STANDARD_STRUCTURED/2.0.0 (structure only)
+  port_record: SDD-PORT-2026-001
+  ported_at: '2026-12-13'
+  history_carried_over: false
+  note: Không mang RUNS/Approvals/History của THEMA; nội dung miền Emotional-Agent viết mới.

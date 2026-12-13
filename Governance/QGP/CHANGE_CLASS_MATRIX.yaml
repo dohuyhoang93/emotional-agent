@@ -1,0 +1,165 @@
+version: 0.1.0
+status: approved
+approved_by: Human Architect / Project Owner
+approved_at: '2026-12-13'
+updated: '2026-12-13'
+note: 'Đồng bộ SDD Guide v3.1.0 (G1–G9). Mỗi thay đổi khai báo change_class + severity. min_gates là gate tối thiểu; "extra_dimensions" là chiều bắt buộc thêm. Không được dùng quy trình rút gọn để né review độc lập, Code Design G6, APR G7 hoặc kiểm soát rủi ro.
+
+  '
+change_classes:
+  feature:
+    min_gates:
+    - G1
+    - G2
+    - G3
+    - G4
+    - G5
+    - G6
+    - G7
+    - G8
+    - G9
+    extra_dimensions:
+    - D01
+    - D02
+    - D03
+    - D04
+    - D09
+    - D12
+    - D14
+    notes: Đầy đủ chuỗi 26 process và 9 gate.
+  bugfix:
+    min_gates:
+    - G4
+    - G5
+    - G6
+    - G7
+    - G8
+    - G9
+    delta: true
+    extra_dimensions:
+    - D12
+    notes: Delta review (hoặc chạy full từ G1 nếu phát sinh từ INCIDENT sau G9); bắt buộc regression test.
+  incident_hotfix:
+    min_gates:
+    - G7
+    - G8
+    - G9
+    expedited: true
+    retro_gates:
+    - G1
+    - G2
+    - G3
+    - G4
+    - G5
+    - G6
+    retro_deadline_days: 5
+    extra_dimensions:
+    - D06
+    - D07
+    - D09
+    - D12
+    - D14
+    notes: Bắt buộc lập INC-*.md và mở REQ retro trong thời hạn Profile; không bỏ truy nguyên, review và G9.
+  refactor:
+    min_gates:
+    - G2
+    - G3
+    - G4
+    - G5
+    - G6
+    - G7
+    - G8
+    - G9
+    delta: true
+    extra_dimensions:
+    - D05
+    - D12
+    - D13
+    notes: Chứng minh không đổi hành vi; bắt buộc G6 Code Design, G7 APR và G8/G9.
+  migration:
+    min_gates:
+    - G2
+    - G3
+    - G4
+    - G5
+    - G6
+    - G7
+    - G8
+    - G9
+    extra_dimensions:
+    - D02
+    - D03
+    - D06
+    - D13
+    notes: Rehearsal + backup/rollback; bắt buộc G3 SFMECA, G6 Code Design và G7 APR.
+  dependency_or_config:
+    min_gates:
+    - G2
+    - G3
+    - G6
+    - G7
+    - G8
+    - G9
+    delta: true
+    extra_dimensions:
+    - D09
+    - D16
+    notes: 'CVE/license/compat; kiểm tra chính sách license (repo Apache-2.0: cấm dependency GPL/AGPL không tương thích).'
+  data_fix:
+    min_gates:
+    - G2
+    - G3
+    - G4
+    - G5
+    - G6
+    - G7
+    - G8
+    - G9
+    extra_dimensions:
+    - D02
+    - D03
+    - D10
+    - D13
+    notes: Backup, dry-run, reversible; không để trigger/RLS cản remediation hợp pháp.
+  security_fix:
+    min_gates:
+    - G2
+    - G3
+    - G4
+    - G5
+    - G6
+    - G7
+    - G8
+    - G9
+    extra_dimensions:
+    - D09
+    - D12
+    - D14
+    notes: Threat re-check; regression test bắt buộc.
+  decommission:
+    min_gates:
+    - G2
+    - G3
+    - G4
+    - G6
+    - G7
+    - G8
+    - G9
+    extra_dimensions:
+    - D02
+    - D10
+    - D13
+    notes: Data disposition, retention, dependency removal.
+triggers_for_re_review:
+- scope_change
+- data_model_change
+- authorization_change
+- new_dependency
+- dependency_cve
+- incident
+- performance_regression
+- post_g8_code_change
+- post_g9_incident
+- regulatory_change
+ported_from: QGP v0.3.1 core (structure only)
+port_record: SDD-PORT-2026-001

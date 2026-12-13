@@ -1,0 +1,197 @@
+# SDD v3.1.1 Process Standard — Emotional-Agent
+# Port cấu trúc từ THEMA; nội dung miền viết lại. Không mang lịch sử upstream.
+schema_version: 2.0.0
+artifact_type: PROCESS_STANDARD
+artifact_id: P13-TEST-DESIGN
+representation:
+  schema: PROCESS_STANDARD_STRUCTURED
+  schema_version: 2.0.0
+  note: Markdown tables parsed into YAML arrays/mappings; P1-P4 semantics unchanged.
+metadata:
+  process_id: P13-TEST-DESIGN
+  standard_version: 1.0.0
+  yaml_schema: PROCESS_STANDARD_STRUCTURED/2.0.0
+  owner: Human Architect / Project Owner
+  applicable_sdd_guide_version: 3.1.1
+  risk_tier_domain: T2 / SNN-RL Research (Emotional-Agent)
+  approved_by: '`pending_human_signature` (SDD-PORT-2026-001)'
+  clarification: '`SDD-PORT-2026-001` (2026-12-13) — port cấu trúc SDD v3.1.1 sang Emotional-Agent; P1–P4, Activity 0 và §13 giữ nguyên ngữ nghĩa, nội dung miền được viết lại.'
+standard:
+  control:
+    process_id: P13-TEST-DESIGN
+    standard_version: 1.0.0
+    owner: Human Architect / Project Owner
+    applicable_sdd_guide_version: 3.1.1
+    risk_tier_domain: T2 / SNN-RL Research (Emotional-Agent)
+    approved_by: '`pending_human_signature` (SDD-PORT-2026-001)'
+    clarification: '`SDD-PORT-2026-001` (2026-12-13) — port cấu trúc SDD v3.1.1 sang Emotional-Agent; P1–P4, Activity 0 và §13 giữ nguyên ngữ nghĩa, nội dung miền được viết lại.'
+  purpose:
+    process_objective: Chuyển Acceptance Criteria của `SPEC` baseline, các rủi ro `SFMECA`, 4 Scenario Classes và QGP Dimensions thành thiết kế Unit Test (`UT-DESIGN-*`), Integration Test (`IT-DESIGN-*`) và bộ đặc tả 14 trường (`TEST_SPEC_*.yaml`) có khả năng phát hiện lỗi thực sự.
+    expected_outcome: '`Documents/TestDesign/UT-DESIGN-*.md`, `Documents/TestDesign/IT-DESIGN-*.md`, và `Documents/Tests/TEST_SPEC_*.yaml` (trạng thái `NotRun` / `planned`).'
+  preconditions:
+    required_previous_process_status: '`P12-G4` `completed`.'
+    required_gate: '`G4` (`GATE-*-G4.yaml` `status: approved`).'
+    input_artifact_ids_versions: '`SPEC` baseline, `ADR` baseline, `SFMECA` baseline, `REQ` baseline, `GATE-*-G4.yaml`, `Governance/QGP/DOMAIN_PACKS/snn-rl-research.md`, `Governance/QGP/DIMENSION_CATALOG.yaml`.'
+    upstream_input_binding: mọi output đã Gate duyệt của process trước và TẤT CẢ process liên quan trước đó là nguyên liệu đầu vào; danh sách tường minh + ID/version/SHA256 ở §13.1.
+    required_hashes: SHA256 khớp `GATE-*-G4.yaml`.
+    required_environment_permissions: Quyền đọc codebase để xác định target module/function/integration boundary; quyền ghi `Documents/TestDesign/`, `Documents/Tests/` và `Process/P13-TEST-DESIGN/RUNS/`.
+  scope:
+    in_scope: 'Thiết kế UT (target logic, fixture, mock boundary có lý do), thiết kế IT (ranh giới tích hợp thật: Theus Rust Core CAS + `engine.edit()`, `results/**/metrics.jsonl`, checkpoint resume, Flux workflow), lập `TEST_SPEC_*.yaml` đủ 14 trường nền + `qgp_dimensions`.'
+    out_of_scope: 'Viết code sản phẩm hoặc điền trước kết quả giả định (`actual`, `evidence`, `test_status: Pass`).'
+    allowed_actions: Đọc code hiện hữu để đặt tên `target` và `implementation_file` dự kiến chính xác; tạo `UT-DESIGN-*`, `IT-DESIGN-*`, `TEST_SPEC_*.yaml`.
+    forbidden_actions: Tuyên bố Integration Test khi mock toàn bộ ranh giới cần kiểm chứng; thiết kế test codify giả định sai; điền trước kết quả `Pass`.
+  parameters:
+    P1:
+      label: Must Achieve
+      items:
+      - id: P13-P1-01
+        rule: Mọi Test Case trong `TEST_SPEC_*.yaml` có đủ 14 trường bắt buộc (§9.3 SDD v3) + `qgp_dimensions`
+        measurement: Script/kiểm tra schema 14/14 trường
+        evidence: TEST_SPEC_*.yaml
+        severity: BLOCKER
+      - id: P13-P1-02
+        rule: Bao phủ đủ 4 Scenario Classes (`Happy`, `Related`, `Edge`, `Conflict`) + bài test đối kháng bắt buộc của SNN-RL/QGP (`silent-rollback`, `metric-zero-vs-wall-hit`, `q-table-growth`, `checkpoint-resume`, `determinism-seed`)
+        measurement: Ma trận coverage AC/SFMECA x Scenario Class x QGP Dimension
+        evidence: '`UT-DESIGN-*`, `IT-DESIGN-*`, `TEST_SPEC_*.yaml`'
+        severity: BLOCKER
+      - id: P13-P1-03
+        rule: '`IT-DESIGN` chỉ rõ ranh giới thật (`TheusEngine`, `results/**/metrics.jsonl`, checkpoint) và cấm mock thành phần thuộc ranh giới cần xác minh'
+        measurement: Mục Integration Boundary & Environment trong `IT-DESIGN-*`
+        evidence: IT-DESIGN-*.md
+        severity: HIGH
+    P2:
+      label: Must Not Do
+      items:
+      - id: P13-P2-01
+        forbidden_action: 'Điền sẵn `actual`, `evidence` hoặc `test_status: Pass` trước khi test thực sự chạy ở `P19/P22`'
+        detection_method: Kiểm tra `test_status == NotRun` và `actual == null`
+        evidence: TEST_SPEC_*.yaml
+        severity: BLOCKER
+      - id: P13-P2-02
+        forbidden_action: Thiết kế assertion chỉ kiểm exit code 0 trong khi SPEC yêu cầu kiểm tra trạng thái context/metrics hoặc assertion codify giả định sai (vd chấp nhận `avg_reward = 0`)
+        detection_method: Review đối chiếu assertion với SPEC
+        evidence: REVIEW-TEST-DESIGN-*.md
+        severity: HIGH
+    P3:
+      label: Must Not Violate
+      items:
+      - id: P13-P3-01
+        invariant: 'Metric MUST phản ánh đúng nguồn: `avg_reward != 0` khi `avg_wall_hit_count > 0`; cấm ghi metric tổng hợp từ giá trị mặc định/đã rollback'
+        verification_method: Đối chiếu `results/**/metrics.jsonl` với log episode; chạy sanity và kiểm `avg_reward`, `debug_q_table_size`, `neural_loss`
+        evidence: '`P13-TEST-DESIGN` run record + artifact được review'
+        severity: BLOCKER
+      - id: P13-P3-02
+        invariant: Mọi fix finding MUST có regression test theo nguyên tắc fail-before / pass-after (D12)
+        verification_method: Mỗi finding/defect tham chiếu có Test ID chứng minh fail trên SHA cũ và pass trên SHA mới
+        evidence: '`P13-TEST-DESIGN` run record + artifact được review'
+        severity: BLOCKER
+      - id: P13-P3-03
+        invariant: 'Test MUST tất định: seed cố định, `--max-episodes` hữu hạn, không phụ thuộc mạng/GPU không khai báo'
+        verification_method: Đọc fixture/config của test; chạy lặp 2 lần cho cùng kết quả
+        evidence: '`P13-TEST-DESIGN` run record + artifact được review'
+        severity: HIGH
+      - id: P13-P3-04
+        invariant: Cấm ghi secret/API key/token vào log, metric, manifest hoặc báo cáo
+        verification_method: Scan `logs/`, `results/`, `Documents/QA/evidence/` bằng regex secret
+        evidence: '`P13-TEST-DESIGN` run record + artifact được review'
+        severity: BLOCKER
+    P4:
+      label: Must Not Exceed
+      items:
+      - id: P13-P4-01
+        limit: '`0` Acceptance Criterion trọng yếu hoặc rủi ro `RPN >= 30` bị bỏ sót không có test (hoặc ngoại lệ có lý do)'
+        measurement_method: Bảng traceability `AC/SFMECA -> Test ID`
+        evidence: '`UT-DESIGN-*`, `IT-DESIGN-*`'
+        severity: HIGH
+  activities:
+  - step: 0
+    title: Instantiate & Freeze Living Standard (hoạt động 0 — bắt buộc)
+    description: tạo bản instantiate cho run hiện tại từ input đã Gate duyệt + role SDD + FEEDBACK + OCAP; ghi `standard_version`, `derived_from`, diff; tính SHA256 và đóng băng **trước** mọi hoạt động dưới đây. Instantiate sau hoạt động ⇒ run `INVALID`.
+  - step: 1
+    text: Xác minh `GATE-*-G4.yaml` và SHA256 của `SPEC` baseline.
+  - step: 2
+    text: Phân tách unit boundary (`UT-DESIGN-*`) và real integration boundary (`IT-DESIGN-*`).
+  - step: 3
+    text: 'Lập `Documents/Tests/TEST_SPEC_*.yaml` đủ 14 trường theo Phụ lục F SDD v3 (`test_status: NotRun`, `actual: null`).'
+  - step: 4
+    text: Tính SHA256 các artifact đầu ra, lưu Run log `P13`, cập nhật `PROJECT_STATE.yaml` (`review_pending`) và `HANDOFF.yaml`.
+  outputs:
+    artifact_ids_types: '`Documents/TestDesign/UT-DESIGN-*.md`, `Documents/TestDesign/IT-DESIGN-*.md`, `Documents/Tests/TEST_SPEC_*.yaml`, `Process/P13-TEST-DESIGN/RUNS/RUN-*.yaml`.'
+    required_sections_fields: Target, Preconditions, Input, Expected, Assertion, Mock boundary, Integration environment, 14 trường test case.
+    required_hash: SHA256 của `UT-DESIGN-*`, `IT-DESIGN-*` và `TEST_SPEC_*.yaml`.
+  acceptance_criteria:
+  - Coverage đầy đủ `SPEC` AC, `SFMECA` mitigations, 4 Scenario Classes và QGP Dimensions.
+  - '`TEST_SPEC_*.yaml` đủ 14 trường và không điền trước kết quả giả định.'
+  - SHA256, state và handoff đã cập nhật.
+  review_requirements:
+    independent_reviewer: '`P14-TEST-DESIGN-REVIEW` (độc lập, read-only).'
+    read_only_requirement: Có.
+    review_checklist: §4.14 SDD v3 + QGP `D12`.
+    required_qa_verdict_severity: '`PASS` hoặc `PASS_WITH_CONDITIONS` (0 `BLOCKER/HIGH`).'
+  ocap:
+    violation_counter_key: '`<CYCLE>-P13-<PARAMETER_ID>` (lưu tại `PROJECT_STATE.ocap.parameter_counters`; tăng tích lũy mọi run; chỉ OCAP/Human reset — §13.2)'
+    third_violation_action: Block process, lập `OCAP-*.md`.
+    immediate_block_conditions: Điền giả kết quả `Pass`, hoặc che mock thành Integration Test.
+    human_clearance_authority: Đỗ Huy Hoàng (Human Architect & Product Owner).
+  stop_conditions:
+  - '`SPEC` baseline thiếu dữ kiện để viết assertion phân biệt đúng/sai (kích hoạt `FEEDBACK` quay lại `P10`).'
+  handoff:
+    next_process_id: P14-TEST-DESIGN-REVIEW
+    required_input_for_next_process: '`UT-DESIGN-*`, `IT-DESIGN-*`, `TEST_SPEC_*.yaml` + SHA256, `SPEC` baseline.'
+    restrictions: Không viết test code hoặc production code trước `P21-G7` (`APR`).
+  input_binding:
+    statement: Process `P13-TEST-DESIGN` MUST lấy **output đã Gate phê duyệt** của process liền trước và **TẤT CẢ process liên quan trước đó** làm nguyên liệu đầu vào. Không được chỉ dựa vào process liền trước và không được suy diễn thay thế output còn thiếu.
+    items:
+    - source: P01-REQ
+      artifacts:
+      - REQ-*.md
+      condition: G1 approved
+    - source: P04-ADR
+      artifacts:
+      - ADR-*.md
+      condition: G2 approved
+    - source: P07-SFMECA
+      artifacts:
+      - SFMECA-*.md
+      condition: G3 approved
+    - source: P10-SPEC
+      artifacts:
+      - SPEC-*.md
+      condition: G4 approved (SPEC baseline frozen)
+    rules:
+    - Thiếu bất kỳ input nào ⇒ process `Blocked`; không được chạy.
+    - Input phải đúng version + SHA256 khớp Gate gần nhất; artifact đổi ⇒ input hết hiệu lực.
+    - Run log MUST ghi bảng input binding đã xác minh (process, artifact, version, SHA256, gate).
+    - Khi upstream bị đánh dấu **FEEDBACK**, input của nó không còn hợp lệ cho tới khi chạy lại + ký lại Gate.
+    minimum_gate: G4
+  counter_policy:
+    rules:
+    - Mỗi `parameter_id` (P1–P4) có **một biến đếm vi phạm tích lũy** tại `PROJECT_STATE.ocap.parameter_counters["<CYCLE>/<PROCESS>/<PARAMETER_ID>"]`.
+    - Mỗi vi phạm — ở **mọi run**, không chỉ run hiện tại — MUST tăng counter thêm 1 và cập nhật `last_violation`, `last_run`, `severity`.
+    - Chạm ngưỡng **3** → dừng process, đặt `ocap.status = blocked`, lập `Documents/OCAP/OCAP-*.md`. Vi phạm lần 1 gây nguy cơ mất dữ liệu/lộ secret/vượt quyền/sửa baseline/APR trái phép → block ngay.
+    - '**Chỉ OCAP (Human clearance authority) được reset counter**, sau khi remediation được xác minh và Human phê duyệt; ghi `ocap.reset_ledger` (counter_key, reset_by, reset_at, reason, evidence SHA256, ocap_id).'
+    - Agent/tác nhân tạo artifact **KHÔNG ĐƯỢC** tự reset, tự xóa counter hoặc tự đóng OCAP.
+  feedback_cascade:
+    rules:
+    - Khi process này hoặc process sau phát hiện output của một process trước sai bản chất, MUST mở `Documents/Feedback/FBK-*.md` và đặt `feedback.status = blocked`.
+    - FBK MUST chỉ rõ **chuỗi nguyên nhân gốc** và đánh dấu `feedback` lên **mọi process trước đó có liên quan đóng góp vào lỗi**, không chỉ process liền trước.
+    - FBK MUST được phát hành (ID, root_cause_chain, affected_processes, artifact/hash liên quan, hành động khắc phục, danh sách Gate/hash phải ký lại).
+    - Các process bị đánh dấu MUST chạy lại bằng Run mới và ký lại Gate bị ảnh hưởng trước khi được dùng làm input hợp lệ trở lại.
+    - 'Ví dụ: `P14-TEST-DESIGN-REVIEW` `BLOCKED` output của `P13` do lỗi bắt nguồn từ `P10-SPEC` ⇒ FBK đánh dấu cả `P13` **và** `P10` (cùng các process liên quan), không chỉ `P13`.'
+  living_standard:
+    rules:
+    - rule: '`PROCESS_STANDARD.yaml` **không phải tài liệu tạo một lần**. Mỗi run MUST tái lập (instantiate) standard **trước hoạt động nghiệp vụ đầu tiên** (hoạt động 0) từ:'
+      sources:
+      - Output đã **Gate approve** của process trước và các process liên quan (theo §13.1).
+      - '**Role SDD tối cao:** `AGENTS.md` + SDD Guide + `Governance/QGP/` Profile/Domain Pack + invariants.'
+      - '**FEEDBACK** đang active (§13.3).'
+      - '**OCAP** đang active hoặc vừa reset (§13.2).'
+    - rule: 'Bản instantiate MUST ghi: `standard_version` mới (semver), `derived_from` (process/artifact/gate/hash + FBK/OCAP ID) và diff so với bản trước.'
+    - rule: Bản instantiate là **artifact mở run (hoạt động 0)**, MUST được tạo **trước hoạt động nghiệp vụ đầu tiên**, đóng băng và ghi `instantiate_sha256`; **không phải output tạo sau khi đã thực thi**.
+    - rule: Reviewer độc lập MUST kiểm tra bản instantiate phản ánh đúng input + FEEDBACK + OCAP trước khi process được coi là `PASS`; với process review, người kiểm MUST khác executor của run review (hoặc Human).
+provenance:
+  ported_from: thema SDD v3.1.1 PROCESS_STANDARD_STRUCTURED/2.0.0 (structure only)
+  port_record: SDD-PORT-2026-001
+  ported_at: '2026-12-13'
+  history_carried_over: false
+  note: Không mang RUNS/Approvals/History của THEMA; nội dung miền Emotional-Agent viết mới.

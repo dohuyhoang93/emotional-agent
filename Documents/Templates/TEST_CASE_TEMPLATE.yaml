@@ -1,0 +1,68 @@
+# ==============================================================================
+# Emotional-Agent Standard Test Case Template (YAML Specification — SDD v3.1.1)
+# Bắt buộc bao phủ 4 Scenario Classes: Happy, Related, Edge, Conflict
+# Không chấp nhận kết quả Pass/Fail định tính - Bắt buộc đo lường định lượng
+# ==============================================================================
+
+test_id: "TC-<SUBSYSTEM>-<SCENARIO_CLASS>-<NUM>"  # Ví dụ: TC-SNN-EDGE-001
+requirement_id: "REQ-<MODULE>-<NUM>"              # Ví dụ: REQ-ENGINE-002
+adr_id: "ADR-<MODULE>-<NUM>"                      # Ví dụ: ADR-001-ENGINE-EDIT
+feature_id: "<module>.<feature>"                  # Ví dụ: engine.edit_commit
+
+# Class phân loại kịch bản (Bắt buộc 1 trong 4):
+# - happy: Luồng chuẩn (engine.edit commit đúng, episode tiến 1, metric ghi đủ trường)
+# - related: Tác động phụ tới thành phần lân cận (context version, metrics.jsonl, logger, checkpoint)
+# - edge: Biên (episode 0, delta rỗng, tensor heavy_ lớn, resume từ checkpoint, seed biên)
+# - conflict: Race/CAS (2 process cùng ghi một miền, version lệch, revolution giữa episode)
+scenario_class: "edge"
+
+target:
+  module: "src.agents.rl_agent"                  # Ví dụ: src.agents.rl_agent
+  function: "<target_function>"                  # Ví dụ: RLAgent.update_q_table
+  file: "src/agents/rl_agent.py"                 # Đường dẫn tệp nguồn
+
+preconditions:
+  python: ".venv/bin/python (Python 3.14)"
+  engine: "Theus 3.0.27 editable install tại ../theus; đặt REQUIRE_ENGINE=1 khi cần Rust Core thật"
+  config: "experiments_sanity.json (max-episodes nhỏ, seed cố định)"
+  state: "context đã khởi tạo trong khối `with engine.edit()`; không có OCAP/FEEDBACK active"
+
+input:
+  operation: "edit_context"
+  parameters:
+    field: "domain.agents[0].current_exploration_rate"
+    value: 0.42
+    read_version_before_yield: true            # Bắt buộc theo INC-032
+
+expected:
+  # Các giá trị kỳ vọng đo được, không định tính
+  context_value_after: 0.42
+  version_incremented: true
+  rollback_detected: false
+  metric_line_written: true
+
+assertions:
+  # Biểu thức kiểm tra tính đúng đắn (Evaluation logic)
+  - "ctx.domain.agents[0].current_exploration_rate == pytest.approx(0.42)"
+  - "ctx.domain.sig_episode_counter == preconditions.episode_before + 1"
+  - "avg_reward != 0.0 when avg_wall_hit_count > 0"
+  - "len(metrics_lines_after) == len(metrics_lines_before) + 1"
+  - "neural_loss is not None"
+
+evidence:
+  # Dữ liệu/Log chứng minh bắt buộc phải trích xuất từ execution thực tế
+  - "pytest_output_with_exit_code"
+  - "results/<experiment>/metrics.jsonl (dòng episode tương ứng)"
+  - "logs/audit.log (khi chạy --headless)"
+  - "engine_version_before_after"
+
+# Trạng thái ban đầu luôn là pending. Chỉ chuyển sang pass khi có Verification Report đối chiếu.
+status: "pending"  # pending | pass | fail | blocked | invalid
+
+# Implementation File: BẮT BUỘC theo AGENTS.md & Spec-Driven Development.
+# Trỏ chính xác đến file mã nguồn chứa case test và hàm kiểm thử thực thi.
+# Định dạng: "<relative_file_path>:<TestFunctionName>"
+implementation_file: "tests/test_engine_edit_contract.py:test_edit_commits_after_yield"
+
+verified_by_agent: null
+verified_at: null

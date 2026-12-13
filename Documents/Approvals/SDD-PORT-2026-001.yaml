@@ -1,0 +1,49 @@
+# =============================================================================
+# SDD-PORT-2026-001 — Port Spec-Driven Development v3.1.1 vào Emotional-Agent
+# Không phải APR cấp quyền code (G7). Đây là quyết định governance cho bộ khung SDD.
+# =============================================================================
+approval_id: "SDD-PORT-2026-001"
+gate_id: null
+type: "governance_port"
+status: "approved"
+
+subject:
+  type: "sdd_apparatus"
+  description: >
+    Tái tạo bộ khung SDD v3.1.1 (26 process, 9 gate G1–G9, QGP, Living Standard,
+    OCAP/FEEDBACK, PROJECT_STATE/HANDOFF) cho Emotional-Agent.
+
+scope:
+  source: "/home/hoang/Demo/thema (SDD v3.1.1, QGP v0.3.1)"
+  carry_over:
+    - "Cấu trúc/schema PROCESS_STANDARD_STRUCTURED/2.0.0"
+    - "Governance/QGP core (QA_GATE_PROTOCOL, GATE_MATRIX, DIMENSION_CATALOG, CHANGE_CLASS_MATRIX, INPUT_DEPENDENCY_MATRIX)"
+    - "Documents/Templates (10 biểu mẫu)"
+    - "scripts/ci/check_sdd_v3_state.sh, scripts/ci/check_process_standards.sh"
+  not_carry_over:
+    - "Process/**/RUNS lịch sử, Documents/Approvals lịch sử, Documents/History, chu kỳ SDD của THEMA"
+    - "scripts/ci/check_collection_authz.sh, scripts/ci/check_test_integrity.sh (đặc thù PostgreSQL RLS/Go)"
+  adaptations:
+    - "Risk tier T1 → T2; DMS domain → SNN-RL domain pack"
+    - "P3 invariants viết mới theo INC-030/031/032 và conventions repo"
+    - "Tech stack Go/Postgres/SeaweedFS → Python/PyTorch/Theus Rust Core/Next.js"
+
+approval:
+  approver: "Human Architect / Project Owner"
+  role: "Human Architect"
+  timestamp: "2026-12-13T01:30:00+07:00"
+  approval_method: "structured_choice_in_session"
+  human_statement: "full 26 process, không mang theo lịch sử THEMA"
+  conditions: []
+
+artifacts:
+  - {id: "PROJECT_STATE.yaml", status: "created"}
+  - {id: "HANDOFF.yaml", status: "created"}
+  - {id: "Process/P01-REQ..P26-G9/PROCESS_STANDARD.yaml", status: "created", count: 26}
+  - {id: "Governance/QGP/PROFILES/emotional-agent.yaml", status: "created"}
+  - {id: "Governance/QGP/DOMAIN_PACKS/snn-rl-research.md", status: "created"}
+  - {id: "AGENTS.md", status: "rewritten_as_constitution"}
+
+notes: >
+  Port này chỉ tạo bộ khung quy trình; không cấp quyền sửa code. Mọi thay đổi code tiếp theo
+  (bao gồm `../theus/theus/engine.py` cho INC-032) vẫn phải đi qua chu kỳ SDD đầy đủ và APR G7.

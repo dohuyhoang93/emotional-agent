@@ -1,0 +1,228 @@
+project:
+  id: EMOTIONAL-AGENT
+  name: Emotional-Agent (SNN-RL Hybrid)
+  version: v2.1.0
+  type: Research agent (SNN + Q-Learning + Theus Rust Core)
+  guide_version: 3.1.1
+  qgp_profile: Governance/QGP/PROFILES/emotional-agent.yaml
+  sdd_port:
+    id: SDD-PORT-2026-001
+    status: approved
+    approved_by: Human Architect / Project Owner
+    approved_at: '2026-12-13'
+    approval_method: structured_choice_in_session
+    human_statement: "full 26 process, không mang theo lịch sử THEMA"
+    source: "thema SDD v3.1.1 (structure/schema only)"
+    history_carried_over: false
+    record: Documents/Approvals/SDD-PORT-2026-001.yaml
+
+artifact_format_policy:
+  version: 1.0.0
+  effective_from: '2026-12-13'
+  rules:
+  - id: FMT-PROCESS-YAML
+    scope: Process/**
+    format: yaml
+    extensions: [.yaml, .yml]
+    markdown_allowed: false
+    note: >
+      Mọi artifact Process MUST là YAML (PROCESS_STANDARD, bản instantiate Living Standard,
+      run record). Schema `PROCESS_STANDARD_STRUCTURED/2.0.0`.
+  - id: FMT-HANDOFF-YAML
+    scope: HANDOFF
+    canonical: HANDOFF.yaml
+    status: canonical
+    note: HANDOFF.md không được tồn tại; bàn giao chỉ đọc HANDOFF.yaml.
+  - id: FMT-DOCUMENTS-MARKDOWN
+    scope: Documents/**
+    format: markdown
+    markdown_allowed: true
+    note: Báo cáo/thiết kế trong Documents giữ Markdown; GATE/APR/IMP/TEST_SPEC vẫn YAML.
+  out_of_scope_unchanged:
+  - AGENTS.md (hiến pháp policy)
+  - Governance/** (chuẩn QGP)
+  - PROJECT_STATE.yaml
+  migration:
+    id: SDD-PORT-2026-001
+    status: not_applicable
+    note: >
+      Repo chưa từng có bộ SDD artifact dạng Markdown cần chuyển; 26 PROCESS_STANDARD.yaml
+      được tạo trực tiếp bằng YAML nên không cần manifest old_sha256 -> new_sha256.
+
+process_standard_policy:
+  living_standard_order:
+    version: 1.0.0
+    amendment: SDD-PORT-2026-001
+    effective_from: '2026-12-13'
+    sequence: [R0, R1, R2, R3, R4]
+    steps:
+      R0: Mở run + đăng ký executor/actor_id/session_id/started_at; chưa chạy hoạt động.
+      R1: Xác minh input binding + SHA256; thiếu/lệch ⇒ Blocked.
+      R2: Instantiate standard (hoạt động 0) + derived_from + diff + đóng băng + instantiate_sha256.
+      R3: Thực thi hoạt động; mọi bằng chứng/verdict sau instantiated_at.
+      R4: Reviewer độc lập kiểm bản instantiate trước verdict PASS.
+    r4_policy:
+      review_runs:
+        scope: [P02, P05, P08, P11, P14, P17, P20, P23, P25]
+        rule: >
+          Reviewer (executor của chính Review run) tự xác nhận bản standard của run khi đã khóa
+          đúng 100% P1–P4 từ PROCESS_STANDARD.yaml gốc (không cắt giảm/hạ severity) + đối soát
+          đủ input Gate + FEEDBACK + OCAP; ghi rõ trong RUN-*-STANDARD.yaml + run log.
+        self_confirmation_allowed: true
+      executor_runs:
+        scope: [P01, P04, P07, P10, P13, P16, P19, P22]
+        rule: >
+          Reviewer độc lập kế tiếp (Review run tương ứng) kiểm bản instantiate của Executor.
+        self_confirmation_allowed: false
+    instantiate_before_first_activity: true
+    freeze_before_activity: true
+    backfill_forbidden: true
+    executor_change_requires_reinstantiate: true
+    activity0_applied: true
+    representation_schema: PROCESS_STANDARD_STRUCTURED/2.0.0
+
+cycle:
+  id: SDD-2026-001
+  name: "Pilot — vá INC-032 (TheusEngine.edit silent rollback) và phục hồi tín hiệu học"
+  status: not_started
+  current_process: P01-REQ
+  current_run_id: null
+  process_status: not_started
+  last_completed_process: null
+  last_completed_run_id: null
+  last_completed_verdict: null
+  current_reviewer: null
+  started_at: null
+  next_process: P01-REQ
+  pilot_note: >
+    Chu kỳ đầu tiên dùng để chứng minh quy trình 26 process/9 gate chạy được trên repo này.
+    Đầu vào là INC-032; phạm vi dự kiến chạm `../theus/theus/engine.py` nên APR ở G7 MUST
+    liệt kê path cross-repo.
+  gate_history_note: "Chưa có Gate nào được ký."
+
+next_gate:
+  id: G1
+  process: P03-G1
+  gate_name: Requirement Approval
+  status: not_started
+  approver: Human Architect / Project Owner
+  grants_code_permission: false
+
+next_process:
+  id: P01-REQ
+  gate: null
+  run_id: null
+  execution_order: >
+    Nạp context theo AGENTS.md §6.2, mở run R0, xác minh input binding (INC-032), instantiate
+    standard (R2) trước hoạt động nghiệp vụ đầu tiên, rồi soạn `Documents/Requirements/REQ-*.md`.
+  baseline_inputs: [Documents/Incidents/INC-032_EngineEdit_Silent_Rollback.md]
+  still_forbidden: "Không sửa code trước G7/APR; không tự ký Gate/APR."
+
+approval:
+  status: pending
+  apr_id: null
+  grants_code_permission: false
+  note: "Chưa có APR; P22-IMPLEMENT bị chặn cho tới khi G7 được Human ký."
+
+ocap:
+  status: clear
+  active_id: null
+  parameter_counters: {}
+  reset_ledger: []
+  counter_policy:
+    scope: mọi parameter_id P1–P4 của 26 process
+    increment: mỗi vi phạm, mọi run
+    threshold: 3
+    immediate_block_on_first: mất dữ liệu / lộ secret / vượt quyền ghi POP / sửa baseline hoặc APR trái phép
+    reset_authority: Human Architect via OCAP clearance
+    agent_may_reset: false
+    storage: PROJECT_STATE.ocap.parameter_counters
+
+feedback:
+  status: clear
+  active_id: null
+  affected_processes: []
+  root_cause_chain: []
+  policy: >
+    Khi process sau phát hiện lỗi trên output của process trước, phát hành FBK-*.md và đánh dấu
+    feedback.status=blocked lên TẤT CẢ process liên quan trước đó (không chỉ process liền trước);
+    các process bị đánh dấu phải chạy lại bằng Run mới và ký lại Gate/hash bị ảnh hưởng.
+
+process_standards:
+  living: true
+  policy: >
+    PROCESS_STANDARD.yaml được tái lập (instantiate) mỗi run từ output đã Gate duyệt của process
+    trước + process liên quan, role SDD tối cao (AGENTS.md + SDD Guide + QGP Profile/Pack +
+    invariants), FEEDBACK active và OCAP active/vừa reset. Bản instantiate ghi standard_version
+    mới + derived_from + diff và được reviewer độc lập kiểm tra.
+  input_dependency_matrix: Governance/QGP/INPUT_DEPENDENCY_MATRIX.yaml
+  instantiation_archive: Process/<Pxx>/RUNS/RUN-*-STANDARD.yaml
+
+implementation:
+  candidate_git_sha: null
+  verified_git_sha: null
+  candidate_base_sha: null
+  candidate_source_run: null
+  implementation_manifest: null
+  verify_report: null
+
+baseline_references:
+  architecture:
+  - Documents/Architecture/NEURAL_BRAIN_ARCHITECTURE.md
+  - Documents/Architecture/V3_AGENT_PIPELINE.md
+  - Documents/architectural_overview.md
+  adr:
+  - Documents/ADR/ADR-005_Go_Distributed_SNN.md
+  - Documents/ADR/SNN_Failure_Prevention.md
+  rfc:
+  - Documents/RFC/RFC-007_Data_Oriented_Sharded_SNN.md
+  - Documents/RFC/RFC-008_Hybrid_Actor_SNN.md
+  specs:
+  - specs/context_schema.yaml
+  - specs/multi_agent_audit.yaml
+  - specs/snn_audit_recipe.yaml
+  experiment_config:
+  - experiments.json
+  - experiments_sanity.json
+  workflow:
+  - workflows/orchestrator_flux.yaml
+  incidents:
+  - Documents/Incidents/INC-032_EngineEdit_Silent_Rollback.md
+  - Documents/Incidents/INC-031_ContextDomainAlias_EpisodeCounter_Freeze.md
+
+open_debt:
+- id: INC-032
+  area: "Agents / Core Interop — engine.edit() silent rollback"
+  severity: critical
+  status: open
+  target_cycle: SDD-2026-001
+- id: INC-031
+  area: "Orchestrator — context domain alias"
+  severity: high
+  status: resolved
+- id: METRICS-DUP
+  area: "metrics.jsonl tích lũy qua nhiều run (65 dòng / 60 unique episode)"
+  severity: medium
+  status: open
+  target_cycle: SDD-2026-001
+
+invariants:
+- ⛔ CẤM tensor/model lớn trong Domain Context không có tiền tố `heavy_`
+- ⛔ CẤM mutate context ngoài `@process` outputs hoặc `with engine.edit()`
+- ⛔ CẤM `engine.edit()` đọc `self.state` sau `yield` (rollback im lặng — INC-032)
+- ⛔ CẤM `@process` trả full domain dict thay vì delta (INC-030)
+- ⛔ CẤM metric tổng hợp từ giá trị mặc định/đã rollback (`avg_reward = 0` khi có wall hit)
+- ⛔ CẤM AI agent tự phê duyệt bất kỳ Gate nào (G1–G9) hoặc tự ký APR
+- ⛔ CẤM sửa tại chỗ baseline đã duyệt; cấm fake/placeholder git SHA
+
+restrictions:
+- no_unapproved_feature
+- no_code_before_g7_apr
+- no_self_approval
+- no_fake_git_commit_hashes
+- no_write_outside_pop
+- no_heavy_tensor_without_prefix
+- no_metric_from_rollback
+- no_history_rewrite_of_published_results
+
+updated_at: '2026-12-13T01:30:00+07:00'

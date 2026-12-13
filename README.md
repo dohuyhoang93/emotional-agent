@@ -142,5 +142,5 @@ python run_post_process.py
 
 ## 📜 6. Citation & License
 
-This project is open-source under the MIT License.
+This project is open-source under the **Apache License 2.0** (xem [`LICENSE`](LICENSE)).
 *Principal Investigator: Do Huy Hoang*

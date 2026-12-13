@@ -1,0 +1,62 @@
+# ==============================================================================
+# Implementation Manifest Template (IMP-YYYY-NNN.yaml)
+# Kê khai một lần triển khai mã nguồn cụ thể
+# ==============================================================================
+
+implementation_id: "IMP-YYYY-NNN"
+status: "in_progress" # in_progress | candidate | verified | completed
+
+task:
+  id: "TASK-XXXX-XXX"
+
+agent:
+  provider: "<provider>" # google | anthropic | openai
+  model: "<model>"
+  session_id: "<session-reference>"
+
+inputs:
+  requirement:
+    id: "REQ-XXXX-XXX"
+    version: 1
+    hash: "sha256:..."
+  specification:
+    id: "SPEC-XXXX-XXX"
+    version: 1
+    hash: "sha256:..."
+  adr:
+    id: "ADR-XXXX-XXX"
+    version: 1
+    hash: "sha256:..."
+  design:
+    id: "DESIGN-XXXX-XXX"
+    version: 1
+    hash: "sha256:..."
+  approval:
+    id: "APR-YYYY-NNN"
+    hash: "sha256:..."
+
+outputs:
+  git_commits:
+    - "<candidate-full-sha>"
+  modified_files:
+    - "path/to/source_file"
+    - "path/to/test_file"
+
+tests:
+  suite_id: "<suite-id>"
+  executed:
+    - test_id: "TC-XXXX-001"
+      status: "pass"
+      evidence: "<evidence-reference>"
+    - test_id: "TC-XXXX-002"
+      status: "not_run"
+      reason: "<reason>"
+
+verification:
+  report: "VERIFY-XXXX-XXX-v1"
+  independent_review: "pending" # pending | approved | rejected
+
+completion:
+  completed_at: null
+  verified_at: null
+  approved_for_merge_at: null

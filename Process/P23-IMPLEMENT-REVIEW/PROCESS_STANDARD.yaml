@@ -1,0 +1,183 @@
+# SDD v3.1.1 Process Standard — Emotional-Agent
+# Port cấu trúc từ THEMA; nội dung miền viết lại. Không mang lịch sử upstream.
+schema_version: 2.0.0
+artifact_type: PROCESS_STANDARD
+artifact_id: P23-IMPLEMENT-REVIEW
+representation:
+  schema: PROCESS_STANDARD_STRUCTURED
+  schema_version: 2.0.0
+  note: Markdown tables parsed into YAML arrays/mappings; P1-P4 semantics unchanged.
+metadata:
+  process_id: P23-IMPLEMENT-REVIEW
+  standard_version: 1.0.0
+  yaml_schema: PROCESS_STANDARD_STRUCTURED/2.0.0
+  owner: Human Architect / Project Owner
+  applicable_sdd_guide_version: 3.1.1
+  risk_tier_domain: T2 / SNN-RL Research (Emotional-Agent)
+  approved_by: '`pending_human_signature` (SDD-PORT-2026-001)'
+  clarification: '`SDD-PORT-2026-001` (2026-12-13) — port cấu trúc SDD v3.1.1 sang Emotional-Agent; P1–P4, Activity 0 và §13 giữ nguyên ngữ nghĩa, nội dung miền được viết lại.'
+standard:
+  control:
+    process_id: P23-IMPLEMENT-REVIEW
+    standard_version: 1.0.0
+    owner: Human Architect / Project Owner
+    applicable_sdd_guide_version: 3.1.1
+    risk_tier_domain: T2 / SNN-RL Research (Emotional-Agent)
+    approved_by: '`pending_human_signature` (SDD-PORT-2026-001)'
+    clarification: '`SDD-PORT-2026-001` (2026-12-13) — port cấu trúc SDD v3.1.1 sang Emotional-Agent; P1–P4, Activity 0 và §13 giữ nguyên ngữ nghĩa, nội dung miền được viết lại.'
+  purpose:
+    process_objective: Thẩm định độc lập **Candidate Commit SHA** do `P22-IMPLEMENT` tạo ra bằng cách kiểm tra trực tiếp diff, code thực tế, file test thực tế, target/assertion/DB state và các lỗ hổng D01–D16 trước khi trình `P24-G8`.
+    expected_outcome: '`Documents/QA/Reports/REVIEW-IMPLEMENTATION-*.md` (read-only finding report) với `QA Verdict`.'
+  preconditions:
+    required_previous_process_status: '`P22-IMPLEMENT` ở trạng thái `review_pending`.'
+    required_gate: '`G7` (`APR-*.yaml` `status: approved`).'
+    input_artifact_ids_versions: Candidate Git SHA, `IMP-*.yaml`, `APR-*.yaml`, `TASK-*.md`, `CODE-DESIGN-*.md`, `SPEC`, `ADR`, `Test Design`, `TEST_SPEC_*.yaml`.
+    upstream_input_binding: mọi output đã Gate duyệt của process trước và TẤT CẢ process liên quan trước đó là nguyên liệu đầu vào; danh sách tường minh + ID/version/SHA256 ở §13.1.
+    required_hashes: Git HEAD/Candidate SHA phải khớp `PROJECT_STATE.yaml`, `HANDOFF.yaml` và `IMP-*.yaml`; không có thay đổi uncommitted.
+    required_environment_permissions: Read-only tuyệt đối với mã nguồn/tài liệu sản phẩm; quyền ghi báo cáo tại `Documents/QA/` và `Process/P23-IMPLEMENT-REVIEW/RUNS/`.
+  scope:
+    in_scope: Đủ 8 nội dung §4.23 SDD v3 + 10 bước Independent Test Review §9.6 + anti-gaming §9.5 + QGP `D01..D16` theo `PROFILES/emotional-agent.yaml`; xác nhận code trung thành với `CODE-DESIGN` baseline.
+    out_of_scope: Tự sửa code lỗi thay cho `P22`; tự ký `G8`; bỏ qua việc mở trực tiếp file test.
+    allowed_actions: Đọc diff (`git diff <base>..<candidate_sha>`), mở từng `Implementation File` để lần theo target & assertion, chạy lại lệnh kiểm chứng read-only nếu cần, phát hành `REVIEW-IMPLEMENTATION-*.md`.
+    forbidden_actions: Tin vào lời tự báo cáo của agent `P22` mà không mở file code/test thật; dùng chung session/identity với Executor `P22`; sửa code.
+  parameters:
+    P1:
+      label: Must Achieve
+      items:
+      - id: P23-P1-01
+        rule: Kiểm tra 100% file trong `git diff` đối chiếu `APR.approved_scope.allowed` và `forbidden`
+        measurement: Bảng đối chiếu scope trong báo cáo review
+        evidence: REVIEW-IMPLEMENTATION-*.md
+        severity: BLOCKER
+      - id: P23-P1-02
+        rule: Mở trực tiếp các `Implementation File`, xác nhận target function thật được gọi, assertion kiểm tra đúng state metrics/checkpoint/audit, không codify giả định sai
+        measurement: Danh sách file:line đã đọc kiểm chứng
+        evidence: REVIEW-IMPLEMENTATION-*.md
+        severity: BLOCKER
+      - id: P23-P1-03
+        rule: Đánh giá đủ các chiều QGP áp dụng (`D01` identity experiment/episode, `D02` metrics/checkpoint lifecycle, `D03` CAS/commit race, `D05` contract `engine.edit()`/process outputs, `D06` silent failure/recovery, `D08` performance, `D12` test integrity, `D14` audit)
+        measurement: Bảng QGP `D01..D16` chấm đầy đủ
+        evidence: REVIEW-IMPLEMENTATION-*.md
+        severity: BLOCKER
+    P2:
+      label: Must Not Do
+      items:
+      - id: P23-P2-01
+        forbidden_action: Kết luận `PASS` dựa trên log tự khai của `P22` khi chưa kiểm tra code/test và scope thực tế trên Candidate SHA
+        detection_method: Đối chiếu evidence trích dẫn file/line
+        evidence: REVIEW-IMPLEMENTATION-*.md
+        severity: BLOCKER
+    P3:
+      label: Must Not Violate
+      items:
+      - id: P23-P3-01
+        invariant: Cấm AI agent tự phê duyệt Gate/APR và cấm tự chuyển trạng thái `Approved`
+        verification_method: Kiểm tra `approver_id`, `approval` trong `PROJECT_STATE.yaml` và log xác nhận của Human
+        evidence: '`P23-IMPLEMENT-REVIEW` run record + artifact được review'
+        severity: BLOCKER
+      - id: P23-P3-02
+        invariant: Reviewer MUST mở trực tiếp file/dòng trên Candidate SHA, không tin log tự khai của `P22`
+        verification_method: Danh sách `file:line` đã đọc trong `REVIEW-IMPLEMENTATION-*.md`
+        evidence: '`P23-IMPLEMENT-REVIEW` run record + artifact được review'
+        severity: BLOCKER
+      - id: P23-P3-03
+        invariant: 'Metric MUST phản ánh đúng nguồn: `avg_reward != 0` khi `avg_wall_hit_count > 0`; cấm ghi metric tổng hợp từ giá trị mặc định/đã rollback'
+        verification_method: Đối chiếu `results/**/metrics.jsonl` với log episode; chạy sanity và kiểm `avg_reward`, `debug_q_table_size`, `neural_loss`
+        evidence: '`P23-IMPLEMENT-REVIEW` run record + artifact được review'
+        severity: BLOCKER
+    P4:
+      label: Must Not Exceed
+      items:
+      - id: P23-P4-01
+        limit: '`0` finding `BLOCKER` hoặc `HIGH` và `0` thay đổi ngoài `APR` khi kết luận `PASS`'
+        measurement_method: Đếm findings + scope diff
+        evidence: REVIEW-IMPLEMENTATION-*.md
+        severity: BLOCKER
+  activities:
+  - step: 0
+    title: Instantiate & Freeze Living Standard (hoạt động 0 — bắt buộc)
+    description: tạo bản instantiate cho run hiện tại từ input đã Gate duyệt + role SDD + FEEDBACK + OCAP; ghi `standard_version`, `derived_from`, diff; tính SHA256 và đóng băng **trước** mọi hoạt động dưới đây. Instantiate sau hoạt động ⇒ run `INVALID`.
+  - step: 1
+    text: Kiểm tra độc lập tác nhân, đối chiếu Candidate SHA và `git status` sạch.
+  - step: 2
+    text: Chạy đối chiếu diff toàn bộ Candidate SHA với `APR.approved_scope`.
+  - step: 3
+    text: Thực hiện 10 bước Independent Test Review (§9.6 SDD v3) trên code và `TEST_SPEC_*.yaml`.
+  - step: 4
+    text: Kiểm tra các chiều QGP T2/SNN-RL (đặc biệt D01, D02, D03, D05, D06, D08, D12, D14) và đối chiếu `CODE-DESIGN`.
+  - step: 5
+    text: Phát hành `Documents/QA/Reports/REVIEW-IMPLEMENTATION-*.md`, cập nhật `Documents/QA/README.md`, Run log, `PROJECT_STATE.yaml` và `HANDOFF.yaml`.
+  outputs:
+    artifact_ids_types: '`Documents/QA/Reports/REVIEW-IMPLEMENTATION-*.md`, `Documents/QA/README.md`, `Process/P23-IMPLEMENT-REVIEW/RUNS/RUN-*.yaml`.'
+    required_sections_fields: Đầy đủ Phụ lục B SDD v3 + Candidate SHA + bảng scope diff + kết quả review từng `Implementation File`.
+    required_hash: Candidate Code SHA và SHA256 của `REVIEW-IMPLEMENTATION-*.md`.
+  acceptance_criteria:
+  - Đã mở và kiểm tra trực tiếp diff, code và test implementation trên đúng Candidate SHA.
+  - Không có scope creep hoặc test giả mạo bị bỏ lọt.
+  - State & Handoff cập nhật chính xác.
+  review_requirements:
+    independent_reviewer: Chính là `P23-IMPLEMENT-REVIEW`.
+    read_only_requirement: Có.
+    review_checklist: §4.23 + §9.5 + §9.6 SDD v3.
+    required_qa_verdict_severity: '`PASS` hoặc `PASS_WITH_CONDITIONS` (0 `BLOCKER/HIGH`).'
+  ocap:
+    violation_counter_key: '`<CYCLE>-P23-<PARAMETER_ID>` (lưu tại `PROJECT_STATE.ocap.parameter_counters`; tăng tích lũy mọi run; chỉ OCAP/Human reset — §13.2)'
+    third_violation_action: Block process, lập `OCAP-*.md`.
+    immediate_block_conditions: Trùng Executor P22, sửa code tại P23, hoặc bỏ qua test giả/out-of-scope.
+    human_clearance_authority: Đỗ Huy Hoàng (Human Architect & Product Owner).
+  stop_conditions:
+  - Có uncommitted changes làm sai lệch Candidate SHA; Candidate SHA không khớp `IMP-*.yaml`; hoặc phát hiện lỗi nguồn từ `SPEC`/`CODE-DESIGN`/`Test Design` (đề xuất `FEEDBACK`).
+  handoff:
+    next_process_id: '`P24-G8` (nếu đạt) hoặc quay lại `P22-IMPLEMENT` Run mới (nếu `BLOCKED` — bắt buộc tạo Candidate SHA mới sau khi sửa).'
+    required_input_for_next_process: Candidate SHA, `REVIEW-IMPLEMENTATION-*.md`, `IMP-*.yaml`.
+    restrictions: '`P23` không ký `G8` và không thay thế Final QA `P25`.'
+  input_binding:
+    statement: Process `P23-IMPLEMENT-REVIEW` MUST lấy **output đã Gate phê duyệt** của process liền trước và **TẤT CẢ process liên quan trước đó** làm nguyên liệu đầu vào. Không được chỉ dựa vào process liền trước và không được suy diễn thay thế output còn thiếu.
+    items:
+    - source: P22-IMPLEMENT
+      artifacts:
+      - Candidate Git SHA
+      - IMP-*.yaml
+      - source/test diff
+      condition: P22 completed
+    - source: P01–P21 baselines
+      artifacts:
+      - REQ/ADR/SFMECA/SPEC/TestDesign/CODE-DESIGN/TASK/APR
+      condition: G1–G7 approved
+    rules:
+    - Thiếu bất kỳ input nào ⇒ process `Blocked`; không được chạy.
+    - Input phải đúng version + SHA256 khớp Gate gần nhất; artifact đổi ⇒ input hết hiệu lực.
+    - Run log MUST ghi bảng input binding đã xác minh (process, artifact, version, SHA256, gate).
+    - Khi upstream bị đánh dấu **FEEDBACK**, input của nó không còn hợp lệ cho tới khi chạy lại + ký lại Gate.
+    minimum_gate: G7
+  counter_policy:
+    rules:
+    - Mỗi `parameter_id` (P1–P4) có **một biến đếm vi phạm tích lũy** tại `PROJECT_STATE.ocap.parameter_counters["<CYCLE>/<PROCESS>/<PARAMETER_ID>"]`.
+    - Mỗi vi phạm — ở **mọi run**, không chỉ run hiện tại — MUST tăng counter thêm 1 và cập nhật `last_violation`, `last_run`, `severity`.
+    - Chạm ngưỡng **3** → dừng process, đặt `ocap.status = blocked`, lập `Documents/OCAP/OCAP-*.md`. Vi phạm lần 1 gây nguy cơ mất dữ liệu/lộ secret/vượt quyền/sửa baseline/APR trái phép → block ngay.
+    - '**Chỉ OCAP (Human clearance authority) được reset counter**, sau khi remediation được xác minh và Human phê duyệt; ghi `ocap.reset_ledger` (counter_key, reset_by, reset_at, reason, evidence SHA256, ocap_id).'
+    - Agent/tác nhân tạo artifact **KHÔNG ĐƯỢC** tự reset, tự xóa counter hoặc tự đóng OCAP.
+  feedback_cascade:
+    rules:
+    - Khi process này hoặc process sau phát hiện output của một process trước sai bản chất, MUST mở `Documents/Feedback/FBK-*.md` và đặt `feedback.status = blocked`.
+    - FBK MUST chỉ rõ **chuỗi nguyên nhân gốc** và đánh dấu `feedback` lên **mọi process trước đó có liên quan đóng góp vào lỗi**, không chỉ process liền trước.
+    - FBK MUST được phát hành (ID, root_cause_chain, affected_processes, artifact/hash liên quan, hành động khắc phục, danh sách Gate/hash phải ký lại).
+    - Các process bị đánh dấu MUST chạy lại bằng Run mới và ký lại Gate bị ảnh hưởng trước khi được dùng làm input hợp lệ trở lại.
+    - 'Ví dụ: `P14-TEST-DESIGN-REVIEW` `BLOCKED` output của `P13` do lỗi bắt nguồn từ `P10-SPEC` ⇒ FBK đánh dấu cả `P13` **và** `P10` (cùng các process liên quan), không chỉ `P13`.'
+  living_standard:
+    rules:
+    - rule: '`PROCESS_STANDARD.yaml` **không phải tài liệu tạo một lần**. Mỗi run MUST tái lập (instantiate) standard **trước hoạt động nghiệp vụ đầu tiên** (hoạt động 0) từ:'
+      sources:
+      - Output đã **Gate approve** của process trước và các process liên quan (theo §13.1).
+      - '**Role SDD tối cao:** `AGENTS.md` + SDD Guide + `Governance/QGP/` Profile/Domain Pack + invariants.'
+      - '**FEEDBACK** đang active (§13.3).'
+      - '**OCAP** đang active hoặc vừa reset (§13.2).'
+    - rule: 'Bản instantiate MUST ghi: `standard_version` mới (semver), `derived_from` (process/artifact/gate/hash + FBK/OCAP ID) và diff so với bản trước.'
+    - rule: Bản instantiate là **artifact mở run (hoạt động 0)**, MUST được tạo **trước hoạt động nghiệp vụ đầu tiên**, đóng băng và ghi `instantiate_sha256`; **không phải output tạo sau khi đã thực thi**.
+    - rule: Reviewer độc lập MUST kiểm tra bản instantiate phản ánh đúng input + FEEDBACK + OCAP trước khi process được coi là `PASS`; với process review, người kiểm MUST khác executor của run review (hoặc Human).
+provenance:
+  ported_from: thema SDD v3.1.1 PROCESS_STANDARD_STRUCTURED/2.0.0 (structure only)
+  port_record: SDD-PORT-2026-001
+  ported_at: '2026-12-13'
+  history_carried_over: false
+  note: Không mang RUNS/Approvals/History của THEMA; nội dung miền Emotional-Agent viết mới.

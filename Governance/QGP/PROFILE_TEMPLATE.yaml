@@ -1,0 +1,171 @@
+profile_version: 0.3.1
+status: approved
+approved_by: Human Architect / Project Owner
+approved_at: '2026-12-13'
+note: 'Mẫu khai báo QGP cho một dự án theo SDD Guide v3.1.0 (9 Gates G1–G9 + Observe/Evaluate). v0.3.1: agent identity platform-neutral (chỉ yêu cầu session_id/actor_id độc lập). Copy thành Governance/QGP/PROFILES/<project>.yaml. Core không đổi; mọi đặc thù dự án nằm ở đây + domain pack.
+
+  '
+project:
+  name: <PROJECT_NAME>
+  repo: <repo/url>
+  owner: <Human Architect / Product Owner>
+  description: <1-2 câu>
+risk:
+  tier: T2
+  criticality: <safety|money|regulated|business|internal>
+  multi_tenant: false
+  internet_facing: true
+  data_classes:
+  - <public|internal|confidential|pii|phi|pci|secret>
+domain:
+  packs: []
+  regulatory: []
+  extra_invariants: []
+tech_stack:
+  backend: <Go/Java/Node/...>
+  frontend: <React/Angular/...>
+  database: <PostgreSQL/...>
+  storage: <S3/...>
+  deploy: <Docker/K8s/...>
+qa_model:
+  independent: true
+  qa_actor: <AI model/session | human reviewer>
+  human_review_required: true
+  veto_power: true
+  no_self_approval: true
+  fresh_eyes_after_long_fix_chain: true
+agent_identity_policy:
+  new_session_per_process_run: true
+  reviewer_distinct_from_executor: true
+  platform_neutral: true
+  independence_requirements:
+  - session_id mới, tách biệt cho từng Process Run
+  - danh tính tác nhân (actor_id) khác executor
+  - read-only với artifact được review
+  - không tự ký Gate/APR
+  forbidden_hardcoding: Không khóa cứng tên tác nhân/model/provider; chỉ kiểm tra các điều kiện độc lập.
+  authoring_and_review_on_same_platform: Được phép, miễn session_id và actor_id độc lập; cấm dùng chung session.
+dimensions:
+  enabled:
+  - D01
+  - D02
+  - D03
+  - D04
+  - D05
+  - D06
+  - D07
+  - D08
+  - D09
+  - D10
+  - D11
+  - D12
+  - D13
+  - D14
+  - D15
+  - D16
+  depth:
+    D01: formal
+    D02: formal
+    D15: light
+  waivers:
+  - id: D15
+    reason: <lý do>
+    approved_by: <Human>
+    expires: <YYYY-MM-DD>
+gates:
+  G1:
+    required: true
+    process_id: P03-G1
+    qa_process: P02-REQ-REVIEW
+  G2:
+    required: true
+    process_id: P06-G2
+    qa_process: P05-ADR-REVIEW
+  G3:
+    required: true
+    process_id: P09-G3
+    qa_process: P08-SFMECA-REVIEW
+  G4:
+    required: true
+    process_id: P12-G4
+    qa_process: P11-SPEC-REVIEW
+  G5:
+    required: true
+    process_id: P15-G5
+    qa_process: P14-TEST-DESIGN-REVIEW
+  G6:
+    required: true
+    process_id: P18-G6
+    qa_process: P17-CODE-DESIGN-REVIEW
+  G7:
+    required: true
+    process_id: P21-G7
+    qa_process: P20-TASK-REVIEW
+  G8:
+    required: true
+    process_id: P24-G8
+    qa_process: P23-IMPLEMENT-REVIEW
+  G9:
+    required: true
+    process_id: P26-G9
+    qa_process: P25-FINAL-QA
+  OE:
+    required: false
+    process_id: OBSERVE-EVALUATE
+    qa_process: null
+change_policy:
+  default_change_class: feature
+  hotfix_retro_days: 5
+  delta_review_allowed:
+  - bugfix
+  - refactor
+  - dependency_or_config
+  triggers_for_re_review:
+  - scope_change
+  - data_model_change
+  - authorization_change
+  - new_dependency
+  - dependency_cve
+  - incident
+  - performance_regression
+  - post_g8_code_change
+  - post_g9_incident
+  - regulatory_change
+evidence:
+  candidate_sha_required: true
+  artifact_hash_required: true
+  reproducible_required: true
+  negative_and_at_rest_required: true
+  performance_evidence: EXPLAIN/load test khi dimension D08 áp dụng
+  store_location: Documents/QA/ + <project> logs
+process_governance:
+  cumulative_parameter_counters:
+    enabled: true
+    storage: PROJECT_STATE.ocap.parameter_counters
+    threshold: 3
+    reset_authority: Human Architect via OCAP clearance
+    reset_ledger: PROJECT_STATE.ocap.reset_ledger
+    agent_may_reset: false
+  feedback_cascade:
+    enabled: true
+    scope: tất cả process liên quan đóng góp vào lỗi (không chỉ process liền trước)
+    record_dir: Documents/Feedback
+    re_sign_affected_gates: true
+  input_binding:
+    enabled: true
+    matrix: Governance/QGP/INPUT_DEPENDENCY_MATRIX.yaml
+    per_process_section: §13.1
+    missing_input_action: Blocked
+  living_process_standard:
+    enabled: true
+    per_process_section: §13.4
+    derived_from:
+    - gate-approved upstream outputs
+    - AGENTS.md + SDD Guide + QGP
+    - active FEEDBACK
+    - active/reset OCAP
+notes: 'Profile này chỉ có hiệu lực sau khi Human duyệt. Không tự phê duyệt.
+
+  '
+updated: '2026-12-13'
+port_record: SDD-PORT-2026-001 (mẫu profile QGP v0.3.1; chỉ cấu hình dự án, không mang lịch sử upstream)

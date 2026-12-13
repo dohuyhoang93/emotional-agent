@@ -1,0 +1,42 @@
+# ==============================================================================
+# Approval Record Template (APR-YYYY-NNN.yaml)
+# Cổng phê duyệt bắt buộc trước khi triển khai mã nguồn
+# ==============================================================================
+
+approval_id: "APR-YYYY-NNN"
+status: "approved" # approved | rejected | revoked
+
+subject:
+  type: "implementation_scope" # requirement | architecture | specification | implementation_scope | release
+  task_id: "TASK-XXXX-XXX"
+
+approved_inputs:
+  requirement:
+    id: "REQ-XXXX-XXX"
+    version: 1
+    hash: "sha256:..."
+  specification:
+    id: "SPEC-XXXX-XXX"
+    version: 1
+    hash: "sha256:..."
+  adr:
+    id: "ADR-XXXX-XXX"
+    version: 1
+    hash: "sha256:..."
+  design:
+    id: "DESIGN-XXXX-XXX"
+    version: 1
+    hash: "sha256:..."
+
+scope:
+  allowed:
+    - "Các hành động cụ thể được phép triển khai"
+  forbidden:
+    - "Các hành vi bị nghiêm cấm (vd: đổi public API, đổi DB schema chưa duyệt)"
+
+approval:
+  approver: "<tên hoặc vai trò người phê duyệt>"
+  role: "Human Architect"
+  timestamp: "YYYY-MM-DDTHH:MM:SS+07:00"
+  conditions: []
+  reference: "<external-approval-reference-if-any>"

@@ -1,0 +1,191 @@
+# SDD v3.1.1 Process Standard — Emotional-Agent
+# Port cấu trúc từ THEMA; nội dung miền viết lại. Không mang lịch sử upstream.
+schema_version: 2.0.0
+artifact_type: PROCESS_STANDARD
+artifact_id: P04-ADR
+representation:
+  schema: PROCESS_STANDARD_STRUCTURED
+  schema_version: 2.0.0
+  note: Markdown tables parsed into YAML arrays/mappings; P1-P4 semantics unchanged.
+metadata:
+  process_id: P04-ADR
+  standard_version: 1.0.0
+  yaml_schema: PROCESS_STANDARD_STRUCTURED/2.0.0
+  owner: Human Architect / Project Owner
+  applicable_sdd_guide_version: 3.1.1
+  risk_tier_domain: T2 / SNN-RL Research (Emotional-Agent)
+  approved_by: '`pending_human_signature` (SDD-PORT-2026-001)'
+  clarification: '`SDD-PORT-2026-001` (2026-12-13) — port cấu trúc SDD v3.1.1 sang Emotional-Agent; P1–P4, Activity 0 và §13 giữ nguyên ngữ nghĩa, nội dung miền được viết lại.'
+standard:
+  control:
+    process_id: P04-ADR
+    standard_version: 1.0.0
+    owner: Human Architect / Project Owner
+    applicable_sdd_guide_version: 3.1.1
+    risk_tier_domain: T2 / SNN-RL Research (Emotional-Agent)
+    approved_by: '`pending_human_signature` (SDD-PORT-2026-001)'
+    clarification: '`SDD-PORT-2026-001` (2026-12-13) — port cấu trúc SDD v3.1.1 sang Emotional-Agent; P1–P4, Activity 0 và §13 giữ nguyên ngữ nghĩa, nội dung miền được viết lại.'
+  purpose:
+    process_objective: Đề xuất và lựa chọn phương án kiến trúc kỹ thuật có căn cứ, so sánh công bằng các phương án thay thế, phân tích 4 nhóm tình huống (Happy/Related/Edge/Conflict) ở cấp kiến trúc và nhận diện risk candidates chuyển sang `P07-SFMECA`.
+    expected_outcome: '`Documents/ADR/ADR-*.md` ở trạng thái `Proposed` sẵn sàng cho `P05-ADR-REVIEW`.'
+  preconditions:
+    required_previous_process_status: '`P03-G1` ở trạng thái `completed`.'
+    required_gate: '`G1` (`GATE-*-G1.yaml` `status: approved`).'
+    input_artifact_ids_versions: '`REQ-*.md` baseline + SHA256, `GATE-*-G1.yaml`, `Documents/Architecture/NEURAL_BRAIN_ARCHITECTURE.md`, `Governance/QGP/DOMAIN_PACKS/snn-rl-research.md`, `Governance/QGP/PROFILES/emotional-agent.yaml`.'
+    upstream_input_binding: mọi output đã Gate duyệt của process trước và TẤT CẢ process liên quan trước đó là nguyên liệu đầu vào; danh sách tường minh + ID/version/SHA256 ở §13.1.
+    required_hashes: SHA256 của `REQ` baseline phải khớp `GATE-*-G1.yaml`.
+    required_environment_permissions: Quyền đọc codebase/hạ tầng hiện có; quyền ghi `Documents/ADR/` và `Process/P04-ADR/RUNS/`.
+  scope:
+    in_scope: Thiết kế phương án kiến trúc, bảng tiêu chí so sánh >= 2 phương án thực tế, hệ quả (positive/negative/lock-in/migration/rollback), phân tích Happy/Related/Edge/Conflict, thiết kế mô hình định danh D01 & vòng đời D02, liệt kê risk candidates cho SFMECA.
+    out_of_scope: Tự kết luận rủi ro "thấp/chấp nhận được" thay cho SFMECA; viết code triển khai; sửa `REQ` baseline.
+    allowed_actions: Đọc kiến trúc hiện tại (`src/`, `dashboard/`, `workflows/`, `specs/`, `run_experiments.py`); đề xuất ADR mới.
+    forbidden_actions: Mô tả chỉ 1 giải pháp duy nhất không so sánh; coi `G2` sắp tới là quyền viết code; sửa ADR đã duyệt cũ tại chỗ.
+  parameters:
+    P1:
+      label: Must Achieve
+      items:
+      - id: P04-P1-01
+        rule: So sánh ít nhất 2 phương án thực tế theo tiêu chí rõ ràng, có lý do chọn và lý do loại
+        measurement: Bảng so sánh phương án trong `ADR-*.md`
+        evidence: ADR-*.md
+        severity: HIGH
+      - id: P04-P1-02
+        rule: Phân tích đủ 4 nhóm Happy, Related, Edge, Conflict ở cấp kiến trúc (bao gồm failure/rollback/migration)
+        measurement: 4 mục phân tích rõ ràng trong `ADR-*.md`
+        evidence: ADR-*.md
+        severity: HIGH
+      - id: P04-P1-03
+        rule: Xác định rõ thực thể định danh bất biến (D01), vòng đời & bảo vệ dữ liệu at-rest/remediation (D02), và danh sách risk candidates cho `P07-SFMECA`
+        measurement: Mục D01/D02 + danh sách Risk Candidates
+        evidence: ADR-*.md
+        severity: BLOCKER
+    P2:
+      label: Must Not Do
+      items:
+      - id: P04-P2-01
+        forbidden_action: Trình bày phương án duy nhất không có lựa chọn thay thế hoặc dùng giả định chưa kiểm chứng như dữ kiện
+        detection_method: Kiểm tra mục Alternatives & Assumptions trong `ADR-*.md`
+        evidence: REVIEW-ADR-*.md
+        severity: HIGH
+      - id: P04-P2-02
+        forbidden_action: Tự kết luận rủi ro không cần SFMECA hoặc bắt đầu triển khai code
+        detection_method: Tìm tuyên bố miễn SFMECA hoặc diff code
+        evidence: '`ADR-*.md`, `git diff`'
+        severity: BLOCKER
+    P3:
+      label: Must Not Violate
+      items:
+      - id: P04-P3-01
+        invariant: Tensor/model/optimizer/buffer lớn gắn vào Domain Context MUST có tiền tố `heavy_` để giữ Zero-Copy (AGENTS.md §9.1)
+        verification_method: Rà tên trường trong `src/core/context.py`, `src/core/snn_context_theus.py`, `src/models/`; grep tensor không có `heavy_`
+        evidence: '`P04-ADR` run record + artifact được review'
+        severity: BLOCKER
+      - id: P04-P3-02
+        invariant: '`TheusEngine.edit()` MUST lấy `self._core.state.version` TRƯỚC `yield` và không gọi property `self.state` sau `yield` (INC-032)'
+        verification_method: Đọc `../theus/theus/engine.py::edit()`; test hồi quy `tests/test_engine_edit_contract.py` phải fail nếu property `state` được gọi trong write-path
+        evidence: '`P04-ADR` run record + artifact được review'
+        severity: BLOCKER
+      - id: P04-P3-03
+        invariant: Process MUST trả delta tối thiểu thay vì clone/trả toàn bộ domain dict (INC-030 — tránh latency O(N²))
+        verification_method: Đọc `return` của `@process`; đo commit latency khi số trường context tăng
+        evidence: '`P04-ADR` run record + artifact được review'
+        severity: HIGH
+      - id: P04-P3-04
+        invariant: Cấm sửa tại chỗ baseline đã duyệt (`REQ`/`ADR`/`SFMECA`/`SPEC`/`CODE-DESIGN`/`Test Design`/`APR`); thay đổi phải tạo revision mới + SHA256 mới
+        verification_method: '`git diff` trên artifact đã Gate; so SHA256 với `GATE-*.yaml`'
+        evidence: '`P04-ADR` run record + artifact được review'
+        severity: BLOCKER
+    P4:
+      label: Must Not Exceed
+      items:
+      - id: P04-P4-01
+        limit: Phạm vi kiến trúc không vượt `in_scope` của `REQ` baseline đã ký ở G1
+        measurement_method: Truy vết ngược từng quyết định về `REQ ID`
+        evidence: Ma trận truy vết trong `ADR-*.md`
+        severity: HIGH
+  activities:
+  - step: 0
+    title: Instantiate & Freeze Living Standard (hoạt động 0 — bắt buộc)
+    description: tạo bản instantiate cho run hiện tại từ input đã Gate duyệt + role SDD + FEEDBACK + OCAP; ghi `standard_version`, `derived_from`, diff; tính SHA256 và đóng băng **trước** mọi hoạt động dưới đây. Instantiate sau hoạt động ⇒ run `INVALID`.
+  - step: 1
+    text: Nạp context chuẩn, kiểm tra `GATE-*-G1.yaml` và SHA256 của `REQ` baseline.
+  - step: 2
+    text: Phân tích tác động kiến trúc với hệ thống hiện hữu (Python agent + Theus Rust Core CAS, POP process contracts, vùng `heavy_` Torch, Next.js dashboard).
+  - step: 3
+    text: Soạn `Documents/ADR/ADR-*.md` với phương án thay thế, consequences, 4 nhóm tình huống, D01/D02 và Risk Candidates.
+  - step: 4
+    text: Tính SHA256 `ADR-*.md`, lưu Run log `P04`, cập nhật `PROJECT_STATE.yaml` (`review_pending`) và `HANDOFF.yaml` cho `P05-ADR-REVIEW`.
+  outputs:
+    artifact_ids_types: '`Documents/ADR/ADR-*.md`, `Process/P04-ADR/RUNS/RUN-*.yaml`.'
+    required_sections_fields: Context/Constraints, Decision Drivers, Options & Comparison, Chosen Option & Rationale, Consequences/Migration/Rollback, 4 Scenario Classes, D01/D02, Risk Candidates.
+    required_hash: SHA256 của `ADR-*.md`.
+  acceptance_criteria:
+  - ADR truy nguyên trực tiếp từ `REQ` baseline G1.
+  - Có >= 2 phương án so sánh, 4 nhóm tình huống và risk candidates cho `P07-SFMECA`.
+  - SHA256 đã tính, state & handoff đã cập nhật.
+  review_requirements:
+    independent_reviewer: '`P05-ADR-REVIEW` (tác nhân QA độc lập, read-only).'
+    read_only_requirement: Reviewer không sửa `ADR-*.md`.
+    review_checklist: §4.5 SDD v3 + QGP `G2` (`D01..D09`, `D13`, `D14`, `D16`).
+    required_qa_verdict_severity: '`PASS` hoặc `PASS_WITH_CONDITIONS` (0 `BLOCKER/HIGH`).'
+  ocap:
+    violation_counter_key: '`<CYCLE>-P04-<PARAMETER_ID>` (lưu tại `PROJECT_STATE.ocap.parameter_counters`; tăng tích lũy mọi run; chỉ OCAP/Human reset — §13.2)'
+    third_violation_action: Dừng process, đặt `PROJECT_STATE.ocap.status = blocked`, lập `OCAP-*.md`.
+    immediate_block_conditions: Vi phạm bất biến repo (`heavy_`, POP write-path, `engine.edit()` contract, lộ secret) hoặc sửa code trước G7/APR.
+    human_clearance_authority: Đỗ Huy Hoàng (Human Architect & Product Owner).
+  stop_conditions:
+  - '`REQ` baseline có lỗ hổng/mâu thuẫn khiến không thể quyết định kiến trúc (kích hoạt `FEEDBACK` về `P01`).'
+  - Không tìm được giải pháp thỏa D01/D02 mà không sửa `REQ` (kích hoạt `FEEDBACK`).
+  handoff:
+    next_process_id: P05-ADR-REVIEW
+    required_input_for_next_process: '`REQ` baseline + SHA256, `ADR-*.md` + SHA256, `GATE-*-G1.yaml`.'
+    restrictions: Không tạo `SFMECA` hay `SPEC` trước khi `P05` và `P06-G2` hoàn tất.
+  input_binding:
+    statement: Process `P04-ADR` MUST lấy **output đã Gate phê duyệt** của process liền trước và **TẤT CẢ process liên quan trước đó** làm nguyên liệu đầu vào. Không được chỉ dựa vào process liền trước và không được suy diễn thay thế output còn thiếu.
+    items:
+    - source: P01-REQ
+      artifacts:
+      - REQ-*.md
+      condition: G1 approved
+    - source: Architecture baseline
+      artifacts:
+      - Documents/Architecture/NEURAL_BRAIN_ARCHITECTURE.md
+      - Documents/Architecture/V3_AGENT_PIPELINE.md
+      condition: Read-only reference
+    rules:
+    - Thiếu bất kỳ input nào ⇒ process `Blocked`; không được chạy.
+    - Input phải đúng version + SHA256 khớp Gate gần nhất; artifact đổi ⇒ input hết hiệu lực.
+    - Run log MUST ghi bảng input binding đã xác minh (process, artifact, version, SHA256, gate).
+    - Khi upstream bị đánh dấu **FEEDBACK**, input của nó không còn hợp lệ cho tới khi chạy lại + ký lại Gate.
+    minimum_gate: G1
+  counter_policy:
+    rules:
+    - Mỗi `parameter_id` (P1–P4) có **một biến đếm vi phạm tích lũy** tại `PROJECT_STATE.ocap.parameter_counters["<CYCLE>/<PROCESS>/<PARAMETER_ID>"]`.
+    - Mỗi vi phạm — ở **mọi run**, không chỉ run hiện tại — MUST tăng counter thêm 1 và cập nhật `last_violation`, `last_run`, `severity`.
+    - Chạm ngưỡng **3** → dừng process, đặt `ocap.status = blocked`, lập `Documents/OCAP/OCAP-*.md`. Vi phạm lần 1 gây nguy cơ mất dữ liệu/lộ secret/vượt quyền/sửa baseline/APR trái phép → block ngay.
+    - '**Chỉ OCAP (Human clearance authority) được reset counter**, sau khi remediation được xác minh và Human phê duyệt; ghi `ocap.reset_ledger` (counter_key, reset_by, reset_at, reason, evidence SHA256, ocap_id).'
+    - Agent/tác nhân tạo artifact **KHÔNG ĐƯỢC** tự reset, tự xóa counter hoặc tự đóng OCAP.
+  feedback_cascade:
+    rules:
+    - Khi process này hoặc process sau phát hiện output của một process trước sai bản chất, MUST mở `Documents/Feedback/FBK-*.md` và đặt `feedback.status = blocked`.
+    - FBK MUST chỉ rõ **chuỗi nguyên nhân gốc** và đánh dấu `feedback` lên **mọi process trước đó có liên quan đóng góp vào lỗi**, không chỉ process liền trước.
+    - FBK MUST được phát hành (ID, root_cause_chain, affected_processes, artifact/hash liên quan, hành động khắc phục, danh sách Gate/hash phải ký lại).
+    - Các process bị đánh dấu MUST chạy lại bằng Run mới và ký lại Gate bị ảnh hưởng trước khi được dùng làm input hợp lệ trở lại.
+    - 'Ví dụ: `P14-TEST-DESIGN-REVIEW` `BLOCKED` output của `P13` do lỗi bắt nguồn từ `P10-SPEC` ⇒ FBK đánh dấu cả `P13` **và** `P10` (cùng các process liên quan), không chỉ `P13`.'
+  living_standard:
+    rules:
+    - rule: '`PROCESS_STANDARD.yaml` **không phải tài liệu tạo một lần**. Mỗi run MUST tái lập (instantiate) standard **trước hoạt động nghiệp vụ đầu tiên** (hoạt động 0) từ:'
+      sources:
+      - Output đã **Gate approve** của process trước và các process liên quan (theo §13.1).
+      - '**Role SDD tối cao:** `AGENTS.md` + SDD Guide + `Governance/QGP/` Profile/Domain Pack + invariants.'
+      - '**FEEDBACK** đang active (§13.3).'
+      - '**OCAP** đang active hoặc vừa reset (§13.2).'
+    - rule: 'Bản instantiate MUST ghi: `standard_version` mới (semver), `derived_from` (process/artifact/gate/hash + FBK/OCAP ID) và diff so với bản trước.'
+    - rule: Bản instantiate là **artifact mở run (hoạt động 0)**, MUST được tạo **trước hoạt động nghiệp vụ đầu tiên**, đóng băng và ghi `instantiate_sha256`; **không phải output tạo sau khi đã thực thi**.
+    - rule: Reviewer độc lập MUST kiểm tra bản instantiate phản ánh đúng input + FEEDBACK + OCAP trước khi process được coi là `PASS`; với process review, người kiểm MUST khác executor của run review (hoặc Human).
+provenance:
+  ported_from: thema SDD v3.1.1 PROCESS_STANDARD_STRUCTURED/2.0.0 (structure only)
+  port_record: SDD-PORT-2026-001
+  ported_at: '2026-12-13'
+  history_carried_over: false
+  note: Không mang RUNS/Approvals/History của THEMA; nội dung miền Emotional-Agent viết mới.

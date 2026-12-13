@@ -1,0 +1,175 @@
+# SDD v3.1.1 Process Standard — Emotional-Agent
+# Port cấu trúc từ THEMA; nội dung miền viết lại. Không mang lịch sử upstream.
+schema_version: 2.0.0
+artifact_type: PROCESS_STANDARD
+artifact_id: P02-REQ-REVIEW
+representation:
+  schema: PROCESS_STANDARD_STRUCTURED
+  schema_version: 2.0.0
+  note: Markdown tables parsed into YAML arrays/mappings; P1-P4 semantics unchanged.
+metadata:
+  process_id: P02-REQ-REVIEW
+  standard_version: 1.0.0
+  yaml_schema: PROCESS_STANDARD_STRUCTURED/2.0.0
+  owner: Human Architect / Project Owner
+  applicable_sdd_guide_version: 3.1.1
+  risk_tier_domain: T2 / SNN-RL Research (Emotional-Agent)
+  approved_by: '`pending_human_signature` (SDD-PORT-2026-001)'
+  clarification: '`SDD-PORT-2026-001` (2026-12-13) — port cấu trúc SDD v3.1.1 sang Emotional-Agent; P1–P4, Activity 0 và §13 giữ nguyên ngữ nghĩa, nội dung miền được viết lại.'
+standard:
+  control:
+    process_id: P02-REQ-REVIEW
+    standard_version: 1.0.0
+    owner: Human Architect / Project Owner
+    applicable_sdd_guide_version: 3.1.1
+    risk_tier_domain: T2 / SNN-RL Research (Emotional-Agent)
+    approved_by: '`pending_human_signature` (SDD-PORT-2026-001)'
+    clarification: '`SDD-PORT-2026-001` (2026-12-13) — port cấu trúc SDD v3.1.1 sang Emotional-Agent; P1–P4, Activity 0 và §13 giữ nguyên ngữ nghĩa, nội dung miền được viết lại.'
+  purpose:
+    process_objective: Thẩm định độc lập bản `REQ-*.md` từ `P01-REQ` để kiểm chứng tính có thật của vấn đề, khả năng kiểm chứng của AC, tính đầy đủ của scope/D01/D02 và phát hiện giả định ngầm trước khi trình Gate G1.
+    expected_outcome: Báo cáo review độc lập `Documents/QA/Reports/REVIEW-REQ-*.md` kèm `QA Verdict` và danh sách findings (nếu có).
+  preconditions:
+    required_previous_process_status: '`P01-REQ` ở trạng thái `review_pending`.'
+    required_gate: Không (đây là bước Review trước `P03-G1`).
+    input_artifact_ids_versions: '`REQ-*.md` (cùng SHA256 từ `HANDOFF.yaml`), `Process/P01-REQ/PROCESS_STANDARD.yaml`, `Governance/QGP/PROFILES/emotional-agent.yaml`, `Governance/QGP/DOMAIN_PACKS/snn-rl-research.md`, `Documents/Requirements/` baseline hiện hành (nếu có).'
+    upstream_input_binding: mọi output đã Gate duyệt của process trước và TẤT CẢ process liên quan trước đó là nguyên liệu đầu vào; danh sách tường minh + ID/version/SHA256 ở §13.1.
+    required_hashes: SHA256 của `REQ-*.md` phải khớp chính xác giữa `HANDOFF.yaml` và file thực tế.
+    required_environment_permissions: Quyền **read-only** với `REQ-*.md` và mã nguồn/tài liệu nền; quyền ghi chỉ trong `Documents/QA/` và `Process/P02-REQ-REVIEW/RUNS/`.
+  scope:
+    in_scope: Kiểm tra 6 tiêu chí §4.2 SDD v3, QGP `G1` (`D01`, `D02`, `D04`, `D10`, `D12`, `D14`), kiểm chứng bằng chứng hiện trạng trong code/tài liệu nếu `REQ` trích dẫn.
+    out_of_scope: Tự ý sửa nội dung `REQ-*.md`, tự ký Gate G1, hoặc áp đặt giải pháp kiến trúc chi tiết.
+    allowed_actions: Đọc toàn bộ repo, đối chiếu SHA256, challenge tính đúng đắn của `REQ`, phát hành `REVIEW-REQ-*.md` và cập nhật `Documents/QA/README.md`.
+    forbidden_actions: Chỉnh sửa `REQ-*.md` hoặc bất kỳ file nào ngoài báo cáo QA/Run log; dùng cùng agent/session với Executor `P01-REQ`.
+  parameters:
+    P1:
+      label: Must Achieve
+      items:
+      - id: P02-P1-01
+        rule: Đánh giá đủ 6 câu hỏi §4.2 SDD v3 và các chiều QGP G1 áp dụng (`D01`, `D02`, `D04`, `D10`, `D12`, `D14`)
+        measurement: Bảng kiểm tra từng mục trong `REVIEW-REQ-*.md` có kết luận rõ
+        evidence: REVIEW-REQ-*.md
+        severity: HIGH
+      - id: P02-P1-02
+        rule: 'Đối chiếu thực tế (không rubber-stamp): kiểm tra bằng chứng hiện trạng được REQ trích dẫn trên file thật'
+        measurement: Mọi trích dẫn chính có kiểm chứng path/dòng thực tế
+        evidence: Mục Evidence trong `REVIEW-REQ-*.md`
+        severity: HIGH
+      - id: P02-P1-03
+        rule: Ghi nhận đầy đủ SHA256 của `REQ-*.md`, Executor ID, Reviewer ID, mode `read-only` và Verdict
+        measurement: Header báo cáo khớp Phụ lục B SDD v3
+        evidence: REVIEW-REQ-*.md
+        severity: BLOCKER
+    P2:
+      label: Must Not Do
+      items:
+      - id: P02-P2-01
+        forbidden_action: Chỉnh sửa trực tiếp `REQ-*.md` hoặc tự ký Gate G1
+        detection_method: Git diff chạm `Documents/Requirements/REQ-*.md` hoặc tự ghi `G1 approved`
+        evidence: '`git diff`, `PROJECT_STATE.yaml`'
+        severity: BLOCKER
+    P3:
+      label: Must Not Violate
+      items:
+      - id: P02-P3-01
+        invariant: Cấm AI agent tự phê duyệt Gate/APR và cấm tự chuyển trạng thái `Approved`
+        verification_method: Kiểm tra `approver_id`, `approval` trong `PROJECT_STATE.yaml` và log xác nhận của Human
+        evidence: '`P02-REQ-REVIEW` run record + artifact được review'
+        severity: BLOCKER
+      - id: P02-P3-02
+        invariant: Reviewer MUST độc lập với executor (`actor_id` và `session_id` khác nhau, chế độ `read-only`)
+        verification_method: Đối chiếu header `REVIEW-REQ-*.md` với run log `P01`
+        evidence: '`P02-REQ-REVIEW` run record + artifact được review'
+        severity: BLOCKER
+    P4:
+      label: Must Not Exceed
+      items:
+      - id: P02-P4-01
+        limit: Không chấp nhận `PASS` khi còn `> 0` finding `BLOCKER` hoặc `HIGH` chưa giải quyết
+        measurement_method: Đếm severity findings trong `REVIEW-REQ-*.md`
+        evidence: REVIEW-REQ-*.md
+        severity: BLOCKER
+  activities:
+  - step: 0
+    title: Instantiate & Freeze Living Standard (hoạt động 0 — bắt buộc)
+    description: tạo bản instantiate cho run hiện tại từ input đã Gate duyệt + role SDD + FEEDBACK + OCAP; ghi `standard_version`, `derived_from`, diff; tính SHA256 và đóng băng **trước** mọi hoạt động dưới đây. Instantiate sau hoạt động ⇒ run `INVALID`.
+  - step: 1
+    text: Xác minh tính độc lập (`reviewer != executor`) và kiểm tra SHA256 của `REQ-*.md`.
+  - step: 2
+    text: Đọc `REQ-*.md`, đối chiếu `PROFILES/emotional-agent.yaml`, `DOMAIN_PACKS/snn-rl-research.md`, `AGENTS.md` §5 và hiện trạng mã nguồn/metrics nếu có dẫn chiếu.
+  - step: 3
+    text: Chấm từng parameter của `P01-REQ` và các chiều QGP `G1`; thách thức các điểm mơ hồ về scope, D01 hoặc D02.
+  - step: 4
+    text: Phát hành `Documents/QA/Reports/REVIEW-REQ-<ID>.md`, cập nhật `Documents/QA/README.md` và Run log `P02`.
+  - step: 5
+    text: 'Nếu `PASS`/`PASS_WITH_CONDITIONS`: chuyển `P02` sang `completed` và `P03-G1` sang `ready`. Nếu `BLOCKED`: chuyển `review_failed` để `P01` mở Run sửa mới.'
+  outputs:
+    artifact_ids_types: '`Documents/QA/Reports/REVIEW-REQ-*.md`, cập nhật `Documents/QA/README.md`, `Process/P02-REQ-REVIEW/RUNS/RUN-*.yaml`.'
+    required_sections_fields: Review Control (SHA256, Executor, Reviewer, read-only), Review Basis, Parameter Review, Findings, QA Verdict, Recommendation.
+    required_hash: SHA256 của `REQ-*.md` được thẩm định và SHA256 của chính `REVIEW-REQ-*.md`.
+  acceptance_criteria:
+  - '`REVIEW-REQ-*.md` có kết luận rõ (`PASS | PASS_WITH_CONDITIONS | BLOCKED`), không bỏ qua mục nào.'
+  - 'Mọi finding `BLOCKER/HIGH` đều chặn `Ready for Gate: Yes`.'
+  - '`PROJECT_STATE.yaml` và `HANDOFF.yaml` được cập nhật đúng trạng thái.'
+  review_requirements:
+    independent_reviewer: Chính `P02-REQ-REVIEW` là bước review độc lập.
+    read_only_requirement: Bắt buộc read-only tuyệt đối với `REQ-*.md`.
+    review_checklist: §4.2 SDD v3 + QGP `G1`.
+    required_qa_verdict_severity: Bắt buộc ghi nhận; `BLOCKER`/`HIGH` chặn `P03-G1`.
+  ocap:
+    violation_counter_key: '`<CYCLE>-P02-<PARAMETER_ID>` (lưu tại `PROJECT_STATE.ocap.parameter_counters`; tăng tích lũy mọi run; chỉ OCAP/Human reset — §13.2)'
+    third_violation_action: Dừng process, đặt `PROJECT_STATE.ocap.status = blocked`, lập `OCAP-*.md`.
+    immediate_block_conditions: Reviewer trùng Executor P01, sửa file ngoài thẩm quyền, hoặc ký `PASS` khi còn finding `BLOCKER/HIGH`.
+    human_clearance_authority: Đỗ Huy Hoàng (Human Architect & Product Owner).
+  stop_conditions:
+  - SHA256 của `REQ-*.md` không khớp giữa `HANDOFF.yaml` và file thực tế.
+  - Reviewer trùng tác nhân/session với Executor `P01-REQ`.
+  - Phát hiện vi phạm nghiêm trọng D01/D02 hoặc bất biến repo (`AGENTS.md` §5).
+  handoff:
+    next_process_id: '`P03-G1` (nếu `PASS` / `PASS_WITH_CONDITIONS`) hoặc quay lại `P01-REQ` Run mới (nếu `BLOCKED`).'
+    required_input_for_next_process: '`REQ-*.md` + SHA256, `REVIEW-REQ-*.md` + SHA256.'
+    restrictions: Reviewer P02 không được ký Gate G1.
+  input_binding:
+    statement: Process `P02-REQ-REVIEW` MUST lấy **output đã Gate phê duyệt** của process liền trước và **TẤT CẢ process liên quan trước đó** làm nguyên liệu đầu vào. Không được chỉ dựa vào process liền trước và không được suy diễn thay thế output còn thiếu.
+    items:
+    - source: P01-REQ
+      artifacts:
+      - REQ-*.md
+      - RUN-*-P01-*.yaml
+      condition: P01 completed (Draft)
+    rules:
+    - Thiếu bất kỳ input nào ⇒ process `Blocked`; không được chạy.
+    - Input phải đúng version + SHA256 khớp Gate gần nhất; artifact đổi ⇒ input hết hiệu lực.
+    - Run log MUST ghi bảng input binding đã xác minh (process, artifact, version, SHA256, gate).
+    - Khi upstream bị đánh dấu **FEEDBACK**, input của nó không còn hợp lệ cho tới khi chạy lại + ký lại Gate.
+    minimum_gate: Không (hoặc theo process khởi tạo)
+  counter_policy:
+    rules:
+    - Mỗi `parameter_id` (P1–P4) có **một biến đếm vi phạm tích lũy** tại `PROJECT_STATE.ocap.parameter_counters["<CYCLE>/<PROCESS>/<PARAMETER_ID>"]`.
+    - Mỗi vi phạm — ở **mọi run**, không chỉ run hiện tại — MUST tăng counter thêm 1 và cập nhật `last_violation`, `last_run`, `severity`.
+    - Chạm ngưỡng **3** → dừng process, đặt `ocap.status = blocked`, lập `Documents/OCAP/OCAP-*.md`. Vi phạm lần 1 gây nguy cơ mất dữ liệu/lộ secret/vượt quyền/sửa baseline/APR trái phép → block ngay.
+    - '**Chỉ OCAP (Human clearance authority) được reset counter**, sau khi remediation được xác minh và Human phê duyệt; ghi `ocap.reset_ledger` (counter_key, reset_by, reset_at, reason, evidence SHA256, ocap_id).'
+    - Agent/tác nhân tạo artifact **KHÔNG ĐƯỢC** tự reset, tự xóa counter hoặc tự đóng OCAP.
+  feedback_cascade:
+    rules:
+    - Khi process này hoặc process sau phát hiện output của một process trước sai bản chất, MUST mở `Documents/Feedback/FBK-*.md` và đặt `feedback.status = blocked`.
+    - FBK MUST chỉ rõ **chuỗi nguyên nhân gốc** và đánh dấu `feedback` lên **mọi process trước đó có liên quan đóng góp vào lỗi**, không chỉ process liền trước.
+    - FBK MUST được phát hành (ID, root_cause_chain, affected_processes, artifact/hash liên quan, hành động khắc phục, danh sách Gate/hash phải ký lại).
+    - Các process bị đánh dấu MUST chạy lại bằng Run mới và ký lại Gate bị ảnh hưởng trước khi được dùng làm input hợp lệ trở lại.
+    - 'Ví dụ: `P14-TEST-DESIGN-REVIEW` `BLOCKED` output của `P13` do lỗi bắt nguồn từ `P10-SPEC` ⇒ FBK đánh dấu cả `P13` **và** `P10` (cùng các process liên quan), không chỉ `P13`.'
+  living_standard:
+    rules:
+    - rule: '`PROCESS_STANDARD.yaml` **không phải tài liệu tạo một lần**. Mỗi run MUST tái lập (instantiate) standard **trước hoạt động nghiệp vụ đầu tiên** (hoạt động 0) từ:'
+      sources:
+      - Output đã **Gate approve** của process trước và các process liên quan (theo §13.1).
+      - '**Role SDD tối cao:** `AGENTS.md` + SDD Guide + `Governance/QGP/` Profile/Domain Pack + invariants.'
+      - '**FEEDBACK** đang active (§13.3).'
+      - '**OCAP** đang active hoặc vừa reset (§13.2).'
+    - rule: 'Bản instantiate MUST ghi: `standard_version` mới (semver), `derived_from` (process/artifact/gate/hash + FBK/OCAP ID) và diff so với bản trước.'
+    - rule: Bản instantiate là **artifact mở run (hoạt động 0)**, MUST được tạo **trước hoạt động nghiệp vụ đầu tiên**, đóng băng và ghi `instantiate_sha256`; **không phải output tạo sau khi đã thực thi**.
+    - rule: Reviewer độc lập MUST kiểm tra bản instantiate phản ánh đúng input + FEEDBACK + OCAP trước khi process được coi là `PASS`; với process review, người kiểm MUST khác executor của run review (hoặc Human).
+provenance:
+  ported_from: thema SDD v3.1.1 PROCESS_STANDARD_STRUCTURED/2.0.0 (structure only)
+  port_record: SDD-PORT-2026-001
+  ported_at: '2026-12-13'
+  history_carried_over: false
+  note: Không mang RUNS/Approvals/History của THEMA; nội dung miền Emotional-Agent viết mới.

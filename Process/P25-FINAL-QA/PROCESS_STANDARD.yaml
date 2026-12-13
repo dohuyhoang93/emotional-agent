@@ -1,0 +1,192 @@
+# SDD v3.1.1 Process Standard — Emotional-Agent
+# Port cấu trúc từ THEMA; nội dung miền viết lại. Không mang lịch sử upstream.
+schema_version: 2.0.0
+artifact_type: PROCESS_STANDARD
+artifact_id: P25-FINAL-QA
+representation:
+  schema: PROCESS_STANDARD_STRUCTURED
+  schema_version: 2.0.0
+  note: Markdown tables parsed into YAML arrays/mappings; P1-P4 semantics unchanged.
+metadata:
+  process_id: P25-FINAL-QA
+  standard_version: 1.0.0
+  yaml_schema: PROCESS_STANDARD_STRUCTURED/2.0.0
+  owner: Human Architect / Project Owner
+  applicable_sdd_guide_version: 3.1.1
+  risk_tier_domain: T2 / SNN-RL Research (Emotional-Agent)
+  approved_by: '`pending_human_signature` (SDD-PORT-2026-001)'
+  clarification: '`SDD-PORT-2026-001` (2026-12-13) — port cấu trúc SDD v3.1.1 sang Emotional-Agent; P1–P4, Activity 0 và §13 giữ nguyên ngữ nghĩa, nội dung miền được viết lại.'
+standard:
+  control:
+    process_id: P25-FINAL-QA
+    standard_version: 1.0.0
+    owner: Human Architect / Project Owner
+    applicable_sdd_guide_version: 3.1.1
+    risk_tier_domain: T2 / SNN-RL Research (Emotional-Agent)
+    approved_by: '`pending_human_signature` (SDD-PORT-2026-001)'
+    clarification: '`SDD-PORT-2026-001` (2026-12-13) — port cấu trúc SDD v3.1.1 sang Emotional-Agent; P1–P4, Activity 0 và §13 giữ nguyên ngữ nghĩa, nội dung miền được viết lại.'
+  purpose:
+    process_objective: Thực thi kiểm chứng độc lập toàn phần (Final QA) trên chính xác **Candidate Git SHA** đã được chấp nhận tại `P24-G8`, tái lập toàn bộ build/test/integration/E2E/perf/at-rest/security probes, phân loại trạng thái kiểm chứng và phát hành `VERIFY-*.md`, QA Report G9 và cập nhật Manifest.
+    expected_outcome: '`Documents/Verification/VERIFY-*.md`, `Documents/QA/Reports/QA-<CYCLE>-G9-*.md`, evidence logs tái lập, và `IMP-*.yaml` cập nhật `verified`.'
+  preconditions:
+    required_previous_process_status: '`P24-G8` `completed`.'
+    required_gate: '`G8` (`GATE-*-G8.yaml` `status: approved`).'
+    input_artifact_ids_versions: Candidate Git SHA (`GATE-*-G8`), `APR-*.yaml`, `IMP-*.yaml`, `TEST_SPEC_*.yaml`, `SPEC`, `ADR`, `SFMECA`, `CODE-DESIGN`, `REVIEW-IMPLEMENTATION-*.md`, `Governance/QGP/PROFILES/emotional-agent.yaml`.
+    upstream_input_binding: mọi output đã Gate duyệt của process trước và TẤT CẢ process liên quan trước đó là nguyên liệu đầu vào; danh sách tường minh + ID/version/SHA256 ở §13.1.
+    required_hashes: Git checkout đúng `candidate_code_git_sha`; mọi baseline hashes khớp `APR`.
+    required_environment_permissions: Quyền đọc-only đối với mã nguồn/baseline; môi trường local Linux với `.venv` (Python 3.14, torch), Theus editable install, Node/Playwright cho dashboard để chạy lại thực nghiệm; quyền ghi báo cáo tại `Documents/Verification/`, `Documents/QA/`, `Documents/Implementations/` (chỉ mục verification) và `Process/P25-FINAL-QA/RUNS/`.
+  scope:
+    in_scope: Đủ 8 yêu cầu §4.25 SDD v3, chạy độc lập `scripts/ci/check_sdd_v3_state.sh`, `scripts/ci/check_process_standards.sh`, `pytest -q`, sanity run (`REQUIRE_ENGINE=1`), dashboard build/E2E (`--retries=0`), benchmark commit latency (INC-030), kiểm tra metric semantics (INC-032) và observability nếu trong scope.
+    out_of_scope: Tự ý sửa code ứng dụng để làm suite xanh; tự ký Gate `G9`.
+    allowed_actions: Chạy lệnh xác minh trên `.venv` tại đúng Candidate SHA, lưu log tái lập vào `Documents/QA/evidence/<CYCLE>-G9/`, phát hành `VERIFY-*.md` và `QA-*-G9-*.md`.
+    forbidden_actions: Báo `Verified` khi thiếu bằng chứng tái lập hoặc khi có test bắt buộc bị skip/blocked; dùng `Verified with Limitations` để lách BLOCKER/HIGH hoặc điều kiện APR; xóa flaky bằng retry.
+  parameters:
+    P1:
+      label: Must Achieve
+      items:
+      - id: P25-P1-01
+        rule: Tự chạy lại toàn bộ bộ kiểm tra bắt buộc trên **đúng Candidate SHA** (không dùng lại log của P22 mà không tái kiểm chứng)
+        measurement: Log thực thi kèm command, working dir, timestamp, exit code = 0 và SHA khớp
+        evidence: '`Documents/QA/evidence/*/`, `VERIFY-*.md`'
+        severity: BLOCKER
+      - id: P25-P1-02
+        rule: Đánh giá đủ 4 Scenario Classes + mọi QGP Dimension áp dụng (`D01..D16`), regression cho các finding `P23`, kiểm chứng `at-rest`/results/metrics state
+        measurement: Bảng Gate Checklist QGP đủ 16 chiều + test matrix
+        evidence: '`QA-*-G9-*.md`, `VERIFY-*.md`'
+        severity: BLOCKER
+      - id: P25-P1-03
+        rule: Phân loại tường minh `Pass / Fail / Blocked / Invalid / Not Run` và công bố rõ `Limitations` trong `VERIFY-*.md`
+        measurement: Mục Verification Verdict & Limitations khớp §10.3 SDD v3
+        evidence: VERIFY-*.md
+        severity: HIGH
+    P2:
+      label: Must Not Do
+      items:
+      - id: P25-P2-01
+        forbidden_action: Dùng `Verified with Limitations` để che lấp test fail, môi trường thiếu, finding `BLOCKER/HIGH` hoặc yêu cầu bắt buộc của `APR`
+        detection_method: Đối chiếu `Limitations` với `APR.verification_requirements`
+        evidence: QA-*-G9-*.md
+        severity: BLOCKER
+      - id: P25-P2-02
+        forbidden_action: Sửa code sản phẩm trong `P25` hoặc ghi secret/API key/token vào log/manifest
+        detection_method: '`git status` trên code & scan log'
+        evidence: '`git status`, evidence logs'
+        severity: BLOCKER
+    P3:
+      label: Must Not Violate
+      items:
+      - id: P25-P3-01
+        invariant: Cấm AI agent tự phê duyệt Gate/APR và cấm tự chuyển trạng thái `Approved`
+        verification_method: Kiểm tra `approver_id`, `approval` trong `PROJECT_STATE.yaml` và log xác nhận của Human
+        evidence: '`P25-FINAL-QA` run record + artifact được review'
+        severity: BLOCKER
+      - id: P25-P3-02
+        invariant: 'Metric MUST phản ánh đúng nguồn: `avg_reward != 0` khi `avg_wall_hit_count > 0`; cấm ghi metric tổng hợp từ giá trị mặc định/đã rollback'
+        verification_method: Đối chiếu `results/**/metrics.jsonl` với log episode; chạy sanity và kiểm `avg_reward`, `debug_q_table_size`, `neural_loss`
+        evidence: '`P25-FINAL-QA` run record + artifact được review'
+        severity: BLOCKER
+      - id: P25-P3-03
+        invariant: Final QA MUST chạy trên đúng Candidate SHA, không dùng `--retries` để che flaky, không sửa code sản phẩm
+        verification_method: Log lệnh + `git rev-parse HEAD` + `git status` sạch trên code
+        evidence: '`P25-FINAL-QA` run record + artifact được review'
+        severity: BLOCKER
+      - id: P25-P3-04
+        invariant: Cấm ghi secret/API key/token vào log, metric, manifest hoặc báo cáo
+        verification_method: Scan `logs/`, `results/`, `Documents/QA/evidence/` bằng regex secret
+        evidence: '`P25-FINAL-QA` run record + artifact được review'
+        severity: BLOCKER
+    P4:
+      label: Must Not Exceed
+      items:
+      - id: P25-P4-01
+        limit: '`0` ca test bắt buộc bị `Fail` hoặc `SKIP` trái phép (`REQUIRE_ENGINE=1`); `avg_reward != 0` khi `avg_wall_hit_count > 0`; đạt ngưỡng hiệu năng trong `SPEC`/`APR`'
+        measurement_method: Exit code + test counts + `EXPLAIN ANALYZE` / Eval metrics
+        evidence: Evidence logs
+        severity: BLOCKER
+  activities:
+  - step: 0
+    title: Instantiate & Freeze Living Standard (hoạt động 0 — bắt buộc)
+    description: tạo bản instantiate cho run hiện tại từ input đã Gate duyệt + role SDD + FEEDBACK + OCAP; ghi `standard_version`, `derived_from`, diff; tính SHA256 và đóng băng **trước** mọi hoạt động dưới đây. Instantiate sau hoạt động ⇒ run `INVALID`.
+  - step: 1
+    text: Checkout/xác nhận đúng `candidate_code_git_sha` đã ký tại `G8` và kiểm tra baseline hashes.
+  - step: 2
+    text: Chạy độc lập toàn bộ cổng tĩnh, CI scripts, `pytest`, sanity run (`REQUIRE_ENGINE=1`), dashboard tests/E2E (`--retries=0`), và kiểm tra hiệu năng/metric semantics trên `.venv`.
+  - step: 3
+    text: Đối chiếu 100% `TEST_SPEC_*.yaml`, kiểm tra trạng thái thực tế trong `results/**/metrics.jsonl` và checkpoint.
+  - step: 4
+    text: Phát hành `Documents/Verification/VERIFY-*.md`, `Documents/QA/Reports/QA-*-G9-*.md`, cập nhật `Documents/QA/README.md` và `IMP-*.yaml`.
+  - step: 5
+    text: Lưu Run log `P25`, cập nhật `PROJECT_STATE.yaml` (`review_pending` / sẵn sàng trình `P26-G9` với `last_qa_report`, `last_qa_verdict`) và `HANDOFF.yaml`. Chưa ghi `verified_git_sha` chính thức nếu kết luận chưa đạt `Verified`.
+  outputs:
+    artifact_ids_types: '`Documents/Verification/VERIFY-*.md`, `Documents/QA/Reports/QA-*.md`, `Documents/QA/evidence/*/`, `IMP-*.yaml` cập nhật, `Process/P25-FINAL-QA/RUNS/RUN-*.yaml`.'
+    required_sections_fields: Đầy đủ §8.3, §10.2, §10.3 SDD v3 + `QA_REPORT_TEMPLATE.md`.
+    required_hash: Candidate Code SHA và SHA256 của `VERIFY-*.md`, `QA-*.md`, `IMP-*.yaml`.
+  acceptance_criteria:
+  - Mọi bằng chứng tái lập được trên đúng Candidate SHA.
+  - '`VERIFY-*.md` và QA Report kết luận rõ (`Verified` / `PASS` hoặc `BLOCKED`).'
+  - Manifest, QA index, `PROJECT_STATE.yaml` và `HANDOFF.yaml` đồng bộ.
+  review_requirements:
+    independent_reviewer: Chính `P25-FINAL-QA` là bước thẩm định độc lập cuối trước `G9`; đối chiếu kết quả của `P22/P23`.
+    read_only_requirement: Read-only tuyệt đối với mã nguồn.
+    review_checklist: §4.25 + §10 + §17 SDD v3.
+    required_qa_verdict_severity: '`PASS` hoặc `PASS_WITH_CONDITIONS` (0 `BLOCKER/HIGH`) để trình `P26-G9`.'
+  ocap:
+    violation_counter_key: '`<CYCLE>-P25-<PARAMETER_ID>` (lưu tại `PROJECT_STATE.ocap.parameter_counters`; tăng tích lũy mọi run; chỉ OCAP/Human reset — §13.2)'
+    third_violation_action: Block process, lập `OCAP-*.md`.
+    immediate_block_conditions: Không tái lập được bằng chứng trên đúng Candidate SHA, lộ secret vào evidence log, hoặc trùng Executor `P22`.
+    human_clearance_authority: Đỗ Huy Hoàng (Human Architect & Product Owner).
+  stop_conditions:
+  - Không thể chạy test trên `.venv`/Theus engine; Candidate SHA bị thay đổi; phát hiện lỗi thiết kế hoặc sai sót `Test Design`/`Code Design` ở mức hệ thống (kích hoạt `FEEDBACK`).
+  handoff:
+    next_process_id: '`P26-G9` (nếu `PASS` / `Verified`) hoặc `FEEDBACK` / quay lại `P22-IMPLEMENT` Run mới (nếu `BLOCKED` / `Failed`).'
+    required_input_for_next_process: '`VERIFY-*.md`, `QA-*-G9-*.md`, `IMP-*.yaml`, Candidate SHA, evidence references.'
+    restrictions: '`P25` không tự ký `G9` và không tự merge/release.'
+  input_binding:
+    statement: Process `P25-FINAL-QA` MUST lấy **output đã Gate phê duyệt** của process liền trước và **TẤT CẢ process liên quan trước đó** làm nguyên liệu đầu vào. Không được chỉ dựa vào process liền trước và không được suy diễn thay thế output còn thiếu.
+    items:
+    - source: P22-IMPLEMENT
+      artifacts:
+      - Candidate Git SHA
+      - IMP-*.yaml
+      condition: G8 approved
+    - source: P01–P21 baselines
+      artifacts:
+      - REQ/ADR/SFMECA/SPEC/TestDesign/CODE-DESIGN/TASK/APR
+      condition: G1–G7 approved
+    rules:
+    - Thiếu bất kỳ input nào ⇒ process `Blocked`; không được chạy.
+    - Input phải đúng version + SHA256 khớp Gate gần nhất; artifact đổi ⇒ input hết hiệu lực.
+    - Run log MUST ghi bảng input binding đã xác minh (process, artifact, version, SHA256, gate).
+    - Khi upstream bị đánh dấu **FEEDBACK**, input của nó không còn hợp lệ cho tới khi chạy lại + ký lại Gate.
+    minimum_gate: G8
+  counter_policy:
+    rules:
+    - Mỗi `parameter_id` (P1–P4) có **một biến đếm vi phạm tích lũy** tại `PROJECT_STATE.ocap.parameter_counters["<CYCLE>/<PROCESS>/<PARAMETER_ID>"]`.
+    - Mỗi vi phạm — ở **mọi run**, không chỉ run hiện tại — MUST tăng counter thêm 1 và cập nhật `last_violation`, `last_run`, `severity`.
+    - Chạm ngưỡng **3** → dừng process, đặt `ocap.status = blocked`, lập `Documents/OCAP/OCAP-*.md`. Vi phạm lần 1 gây nguy cơ mất dữ liệu/lộ secret/vượt quyền/sửa baseline/APR trái phép → block ngay.
+    - '**Chỉ OCAP (Human clearance authority) được reset counter**, sau khi remediation được xác minh và Human phê duyệt; ghi `ocap.reset_ledger` (counter_key, reset_by, reset_at, reason, evidence SHA256, ocap_id).'
+    - Agent/tác nhân tạo artifact **KHÔNG ĐƯỢC** tự reset, tự xóa counter hoặc tự đóng OCAP.
+  feedback_cascade:
+    rules:
+    - Khi process này hoặc process sau phát hiện output của một process trước sai bản chất, MUST mở `Documents/Feedback/FBK-*.md` và đặt `feedback.status = blocked`.
+    - FBK MUST chỉ rõ **chuỗi nguyên nhân gốc** và đánh dấu `feedback` lên **mọi process trước đó có liên quan đóng góp vào lỗi**, không chỉ process liền trước.
+    - FBK MUST được phát hành (ID, root_cause_chain, affected_processes, artifact/hash liên quan, hành động khắc phục, danh sách Gate/hash phải ký lại).
+    - Các process bị đánh dấu MUST chạy lại bằng Run mới và ký lại Gate bị ảnh hưởng trước khi được dùng làm input hợp lệ trở lại.
+    - 'Ví dụ: `P14-TEST-DESIGN-REVIEW` `BLOCKED` output của `P13` do lỗi bắt nguồn từ `P10-SPEC` ⇒ FBK đánh dấu cả `P13` **và** `P10` (cùng các process liên quan), không chỉ `P13`.'
+  living_standard:
+    rules:
+    - rule: '`PROCESS_STANDARD.yaml` **không phải tài liệu tạo một lần**. Mỗi run MUST tái lập (instantiate) standard **trước hoạt động nghiệp vụ đầu tiên** (hoạt động 0) từ:'
+      sources:
+      - Output đã **Gate approve** của process trước và các process liên quan (theo §13.1).
+      - '**Role SDD tối cao:** `AGENTS.md` + SDD Guide + `Governance/QGP/` Profile/Domain Pack + invariants.'
+      - '**FEEDBACK** đang active (§13.3).'
+      - '**OCAP** đang active hoặc vừa reset (§13.2).'
+    - rule: 'Bản instantiate MUST ghi: `standard_version` mới (semver), `derived_from` (process/artifact/gate/hash + FBK/OCAP ID) và diff so với bản trước.'
+    - rule: Bản instantiate là **artifact mở run (hoạt động 0)**, MUST được tạo **trước hoạt động nghiệp vụ đầu tiên**, đóng băng và ghi `instantiate_sha256`; **không phải output tạo sau khi đã thực thi**.
+    - rule: Reviewer độc lập MUST kiểm tra bản instantiate phản ánh đúng input + FEEDBACK + OCAP trước khi process được coi là `PASS`; với process review, người kiểm MUST khác executor của run review (hoặc Human).
+provenance:
+  ported_from: thema SDD v3.1.1 PROCESS_STANDARD_STRUCTURED/2.0.0 (structure only)
+  port_record: SDD-PORT-2026-001
+  ported_at: '2026-12-13'
+  history_carried_over: false
+  note: Không mang RUNS/Approvals/History của THEMA; nội dung miền Emotional-Agent viết mới.

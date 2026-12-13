@@ -1,0 +1,452 @@
+version: 0.1.0
+status: approved
+approved_by: Human Architect / Project Owner
+approved_at: '2026-12-13'
+updated: '2026-12-13'
+normative: MUST = bắt buộc; SHOULD = khuyến nghị mạnh; MAY = tùy chọn
+note: 'Catalog phổ quát, không đặc thù dự án. Mỗi chiều gồm: intent, invariants, questions, evidence, default_gates, default_tiers, anti_patterns. Domain Pack được phép bổ sung invariant/evidence cụ thể nhưng không được làm yếu Core.
+
+  '
+dimensions:
+- id: D01
+  name: Identity & Referential Integrity
+  intent: 'Hành động luôn nhắm đúng thực thể bằng định danh bất biến; không dùng thuộc tính mô tả/trạng thái thay định danh nghiệp vụ; không để hai loại đối tượng va chạm khóa.
+
+    '
+  invariants:
+  - 'I-D01-1: Mỗi thực thể có định danh bất biến, duy nhất trong phạm vi hệ.'
+  - 'I-D01-2: Không dùng attribute mutable (status/type/source/expires_at) làm định danh nghiệp vụ.'
+  - 'I-D01-3: Unique key/khóa chính không cho phép hai loại business object khác nhau va chạm.'
+  - 'I-D01-4: Tham chiếu chéo (FK/link/event) dùng ID ổn định, không dựa vào mô tả/thời gian gần nhất.'
+  questions:
+  - Định danh bất biến của từng thực thể là gì? Có trường nào đang được dùng làm khóa mà thực chất là mô tả trạng thái?
+  - Nếu hai loại object (vd. quyền thường và quyền tạm thời) cùng khóa, điều gì xảy ra?
+  - Tham chiếu audit/event có FK ổn định hay suy ra bằng heuristic?
+  evidence:
+  - Sơ đồ identity + danh sách unique constraints
+  - 'Counterfactual test: tạo object loại A và B trùng khóa'
+  - Kiểm tra FK/ID thay vì join theo attribute/thời gian
+  default_gates:
+  - G1
+  - G2
+  - G3
+  - G6
+  default_tiers:
+  - T1
+  - T2
+  - T3
+  anti_patterns:
+  - Dùng source='break_glass' thay cho grant_id first-class
+  - ON CONFLICT đè loại object khác trên cùng khóa
+  - Suy ra 'bản ghi gần nhất' làm danh tính
+- id: D02
+  name: Data Lifecycle & Protection
+  intent: 'Mỗi lớp dữ liệu nhạy cảm được bảo vệ trên toàn vòng đời và cấu trúc: tạo/đọc/sửa/ xuất/lưu trữ/backup/khôi phục/retention; cả at-rest và in-transit; control không được cản trở remediation hợp pháp.
+
+    '
+  invariants:
+  - 'I-D02-1: Mỗi lớp dữ liệu có chính sách cho write/read/update/export/archive/backup/restore/retention.'
+  - 'I-D02-2: Bảo vệ tồn tại ở cả at-rest (DB/backup) và in-transit, không chỉ API/export.'
+  - 'I-D02-3: Dữ liệu cũ (legacy) cũng được bảo vệ hoặc được scrub có kiểm soát.'
+  - 'I-D02-4: Control bảo vệ (trigger/RLS/immutability) không chặn remediation/erasure hợp pháp.'
+  questions:
+  - Dữ liệu nhạy cảm tồn tại ở những đâu (bảng, log, backup, export)?
+  - Nếu bật append-only/immutability, làm sao scrub dữ liệu cũ?
+  - Retention/anonymization cho PII được định nghĩa chưa?
+  evidence:
+  - Bảng data-class x state x control
+  - 'Test at-rest: đọc DB/backup thấy đã bảo vệ'
+  - Migration scrub + retention policy
+  default_gates:
+  - G1
+  - G2
+  - G3
+  - G5
+  - G6
+  default_tiers:
+  - T1
+  - T2
+  - T3
+  anti_patterns:
+  - Chỉ sanitize khi read/export, dữ liệu gốc vẫn lộ ở DB/backup
+  - Bật append-only rồi không thể scrub legacy
+  - Không có retention cho PII
+- id: D03
+  name: State, Transition & Concurrency
+  intent: 'Mọi chuyển trạng thái được định nghĩa; trạng thái không hợp lệ bị từ chối; an toàn khi đồng thời (idempotency/locking/ordering); không TOCTOU.
+
+    '
+  invariants:
+  - 'I-D03-1: State machine được định nghĩa; transition ngoài đồ thị bị từ chối.'
+  - 'I-D03-2: Thao tác có thể lặp (retry) là idempotent hoặc có dedup key.'
+  - 'I-D03-3: Cập nhật đồng thời an toàn (optimistic/pessimistic lock); không lost update.'
+  - 'I-D03-4: Không kiểm tra-rồi-hành động trên trạng thái có thể đổi (TOCTOU).'
+  questions:
+  - Vòng đời trạng thái của thực thể? Ai được chuyển?
+  - Hai request đồng thời (grant/revoke, approve/reject) xử lý ra sao?
+  - Retry có tạo bản ghi trùng không?
+  evidence:
+  - State diagram + transition table
+  - Test concurrency/race + idempotency
+  default_gates:
+  - G2
+  - G3
+  - G5
+  - G6
+  default_tiers:
+  - T1
+  - T2
+  - T3
+  anti_patterns:
+  - Kiểm tồn tại rồi update không khóa
+  - Revoke xóa nhầm do tranh chấp
+- id: D04
+  name: Authorization, Tenancy & Trust Boundary
+  intent: 'AuthN/AuthZ thực thi ở tầng dữ liệu; mọi truy vấn tập hợp lọc theo caller; ranh giới tenant/owner; least privilege; quyền đặc biệt (admin/break-glass) có kiểm soát.
+
+    '
+  invariants:
+  - 'I-D04-1: Mọi đọc/ghi tài nguyên kiểm tra quyền tại tầng dữ liệu, không chỉ UI.'
+  - 'I-D04-2: Truy vấn danh sách/tìm kiếm/thống kê luôn bị lọc theo caller/tenant.'
+  - 'I-D04-3: Không có endpoint trả toàn bộ dữ liệu không phân quyền.'
+  - 'I-D04-4: Quyền đặc biệt (admin/root/break-glass) có phạm vi, thời hạn, audit.'
+  questions:
+  - Ai được thấy/gọi cái gì? Có collection-level authz không?
+  - Admin có đọc lén dữ liệu riêng tư không? Có audit không?
+  - Tenant boundary được enforce ở đâu?
+  evidence:
+  - Ma trận endpoint x role x action
+  - Test cross-user/cross-tenant (403/404)
+  default_gates:
+  - G1
+  - G2
+  - G3
+  - G5
+  - G6
+  default_tiers:
+  - T1
+  - T2
+  - T3
+  anti_patterns:
+  - Lọc ở client
+  - Admin bypass toàn cục không audit
+- id: D05
+  name: Contract & Interface Integrity
+  intent: 'Hợp đồng API/event/schema có versioning, error semantics, compatibility và generated types khớp thực tế.
+
+    '
+  invariants:
+  - 'I-D05-1: Contract công khai được version hóa; thay đổi breaking có kế hoạch.'
+  - 'I-D05-2: Error semantics nhất quán (mã, payload).'
+  - 'I-D05-3: Generated types/clients khớp contract.'
+  - 'I-D05-4: Contract test chạy trong CI.'
+  questions:
+  - Hợp đồng nào bị đổi? Có breaking không?
+  - Generated code có được cập nhật không?
+  evidence:
+  - OpenAPI/schema diff + contract test
+  - Danh sách file scope cho contract
+  default_gates:
+  - G2
+  - G3
+  - G4
+  - G5
+  - G6
+  default_tiers:
+  - T1
+  - T2
+  - T3
+  anti_patterns:
+  - Thêm endpoint không cập nhật contract
+  - Generated types lệch
+- id: D06
+  name: Failure, Recovery & Resilience
+  intent: 'Hệ thống chịu lỗi và phục hồi: fault injection, degradation, retry/compensation, backup/restore, DR; không mất dữ liệu.
+
+    '
+  invariants:
+  - 'I-D06-1: Mọi thao tác đa bước có compensation/rollback.'
+  - 'I-D06-2: Backup/restore được kiểm chứng định kỳ.'
+  - 'I-D06-3: Lỗi downstream không làm mất/hỏng dữ liệu.'
+  questions:
+  - Nếu DB/S3/service chết giữa chừng thì sao?
+  - Đã diễn tập restore chưa?
+  evidence:
+  - Fault injection test; restore drill
+  default_gates:
+  - G2
+  - G3
+  - G5
+  - G6
+  - G7
+  default_tiers:
+  - T1
+  - T2
+  anti_patterns:
+  - Dual-write không compensation
+  - Chưa từng test restore
+- id: D07
+  name: Observability & Operability
+  intent: 'Log/metric/trace đủ để điều tra; SLO/alert; runbook; rollback.
+
+    '
+  invariants:
+  - 'I-D07-1: Sự kiện quan trọng có log cấu trúc + trace.'
+  - 'I-D07-2: Có SLO/alert cho luồng chính.'
+  - 'I-D07-3: Có runbook/rollback.'
+  questions:
+  - Sự cố xảy ra, điều tra bằng gì?
+  - Rollback thế nào?
+  evidence:
+  - Dashboard/alert config; runbook; rollback test
+  default_gates:
+  - G2
+  - G3
+  - G5
+  - G6
+  - G7
+  default_tiers:
+  - T1
+  - T2
+  - T3
+  anti_patterns:
+  - Không có trace id
+  - Không có alert
+- id: D08
+  name: Performance, Scalability & Capacity
+  intent: 'Giới hạn, index, N+1, tải, tăng trưởng; có số đo P95/P99 và EXPLAIN.
+
+    '
+  invariants:
+  - 'I-D08-1: Mục tiêu hiệu năng được định nghĩa và đo.'
+  - 'I-D08-2: Truy vấn quan trọng có index phù hợp.'
+  - 'I-D08-3: Có giới hạn tài nguyên (pagination/limit/timeout).'
+  questions:
+  - P95/P99 mục tiêu? Đo bằng gì?
+  - Truy vấn nóng có index không?
+  evidence:
+  - EXPLAIN ANALYZE; load test; số liệu P95
+  default_gates:
+  - G2
+  - G3
+  - G5
+  - G6
+  - G7
+  default_tiers:
+  - T1
+  - T2
+  anti_patterns:
+  - Query không giới hạn/không index
+  - Không đo hiệu năng
+- id: D09
+  name: Security Threat Model
+  intent: 'Mô hình hóa mối đe dọa (STRIDE/OWASP), bao gồm abuse case, không chỉ happy path.
+
+    '
+  invariants:
+  - 'I-D09-1: Threat model bao phủ authz, injection, secret, supply chain, abuse.'
+  - 'I-D09-2: Mỗi threat có control + test.'
+  questions:
+  - Kẻ tấn công làm gì được? Control nào chặn?
+  - Có test đối kháng tương ứng?
+  evidence:
+  - Threat table + test mapping
+  default_gates:
+  - G2
+  - G3
+  - G5
+  - G6
+  default_tiers:
+  - T1
+  - T2
+  anti_patterns:
+  - Chỉ mô hình hóa happy path
+  - Bỏ qua abuse case
+- id: D10
+  name: Privacy, Regulatory & Retention
+  intent: 'PII/PHI/PCI: minimization, consent, retention/erasure/legal hold, data residency.
+
+    '
+  invariants:
+  - 'I-D10-1: Dữ liệu cá nhân được phân loại và tối thiểu hóa.'
+  - 'I-D10-2: Có retention/erasure/legal hold.'
+  - 'I-D10-3: Tuân thủ quy định áp dụng (Profile khai báo).'
+  questions:
+  - Dữ liệu cá nhân nào được lưu? Bao lâu?
+  - Xóa theo yêu cầu thế nào?
+  evidence:
+  - Data map; retention policy; erasure test
+  default_gates:
+  - G1
+  - G2
+  - G3
+  - G5
+  - G6
+  - G7
+  default_tiers:
+  - T1
+  - T2
+  anti_patterns:
+  - Lưu PII vô hạn
+  - Append-only không có legal exception
+- id: D11
+  name: Data Quality & Semantics
+  intent: 'Validation, normalization, units/timezone/currency/locale, ngữ nghĩa tham chiếu.
+
+    '
+  invariants:
+  - 'I-D11-1: Input được validate theo schema/range.'
+  - 'I-D11-2: Đơn vị/thời gian/tiền tệ nhất quán.'
+  - 'I-D11-3: Dữ liệu tham chiếu có nghĩa xác định.'
+  questions:
+  - Dữ liệu sai định dạng xử lý sao?
+  - Timezone/đơn vị có nhất quán?
+  evidence:
+  - Validation test; data contract
+  default_gates:
+  - G1
+  - G3
+  - G5
+  - G6
+  default_tiers:
+  - T1
+  - T2
+  - T3
+  anti_patterns:
+  - Không validate; lưu chuỗi tự do
+- id: D12
+  name: Test Integrity, Coverage & Evidence
+  intent: 'Test đủ 4 lớp chức năng + negative/adversarial/state/at-rest; không test codify giả định; bằng chứng tái lập; fix có regression test.
+
+    '
+  invariants:
+  - 'I-D12-1: Mỗi yêu cầu quan trọng có test ánh xạ (14 trường nếu SDD v2).'
+  - 'I-D12-2: Có test negative/abuse/state/at-rest, không chỉ happy.'
+  - 'I-D12-3: Test không phản chiếu giả định thiết kế (không codify).'
+  - 'I-D12-4: Fix finding có regression test fail-trước-pass-sau.'
+  questions:
+  - Test nào sẽ fail nếu giả định thiết kế sai?
+  - Có test at-rest/state không?
+  evidence:
+  - Test list + mapping; chạy lặp không retry
+  default_gates:
+  - G1
+  - G3
+  - G5
+  - G6
+  default_tiers:
+  - T1
+  - T2
+  - T3
+  anti_patterns:
+  - Assert đúng giả định sai
+  - Flaky che lỗi bằng retry
+- id: D13
+  name: Change, Migration & Compatibility
+  intent: 'Migration idempotent, backward compatibility, feature flag, rollback, deprecation.
+
+    '
+  invariants:
+  - 'I-D13-1: Migration idempotent và có rollback/backup.'
+  - 'I-D13-2: Thay đổi breaking có kế hoạch tương thích.'
+  - 'I-D13-3: Deploy/rollback an toàn.'
+  questions:
+  - Migration chạy lại được không?
+  - Rollback thế nào?
+  evidence:
+  - Migration script + rollback test
+  default_gates:
+  - G2
+  - G3
+  - G4
+  - G5
+  - G6
+  - G7
+  default_tiers:
+  - T1
+  - T2
+  - T3
+  anti_patterns:
+  - Migration không idempotent
+  - Không rollback
+- id: D14
+  name: Auditability & Governance
+  intent: 'Traceability REQ→…→SHA, immutability, audit trail, approval record.
+
+    '
+  invariants:
+  - 'I-D14-1: Chuỗi truy vết đầy đủ tới Candidate SHA.'
+  - 'I-D14-2: Bản ghi audit bất biến và có bằng chứng.'
+  - 'I-D14-3: Phê duyệt có người ký, không tự phê duyệt.'
+  questions:
+  - Truy vết từ yêu cầu đến code/log thế nào?
+  - Ai duyệt, khi nào, trên SHA nào?
+  evidence:
+  - Traceability matrix; audit rows; approval record
+  default_gates:
+  - G1
+  - G2
+  - G3
+  - G4
+  - G5
+  - G6
+  - G7
+  default_tiers:
+  - T1
+  - T2
+  - T3
+  anti_patterns:
+  - Tự phê duyệt
+  - Fake SHA
+- id: D15
+  name: Human Factors, UX & Accessibility
+  intent: 'Khả dụng, a11y, xử lý lỗi người dùng (conditional theo sản phẩm).
+
+    '
+  invariants:
+  - 'I-D15-1: Luồng chính dùng được và có thông báo lỗi rõ.'
+  - 'I-D15-2: Tiêu chuẩn a11y áp dụng (nếu có).'
+  questions:
+  - Người dùng có hiểu trạng thái/lỗi không?
+  - Có vi phạm a11y không?
+  evidence:
+  - E2E UI; a11y audit
+  default_gates:
+  - G1
+  - G3
+  - G5
+  - G6
+  default_tiers:
+  - T1
+  - T2
+  - T3
+  anti_patterns:
+  - Lỗi mơ hồ; UI ẩn dữ liệu nhưng API lộ
+- id: D16
+  name: Supply Chain, Licensing & Dependency
+  intent: 'License, CVE, SBOM, pinning, dependency risk.
+
+    '
+  invariants:
+  - 'I-D16-1: Dependency license phù hợp.'
+  - 'I-D16-2: Không có CVE nghiêm trọng chưa xử lý.'
+  - 'I-D16-3: Dependency được pin/SBOM.'
+  questions:
+  - Thư viện mới license gì? CVE?
+  - Có SBOM/pinning không?
+  evidence:
+  - License scan; CVE scan; go.mod/package-lock
+  default_gates:
+  - G2
+  - G4
+  - G5
+  - G6
+  default_tiers:
+  - T1
+  - T2
+  - T3
+  anti_patterns:
+  - Thêm GPL/AGPL trái chính sách
+  - Không pin version
+port_record: SDD-PORT-2026-001
+ported_from: QGP v0.3.1 core (structure only)

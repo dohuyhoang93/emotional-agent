@@ -1,0 +1,178 @@
+profile_version: "0.1.0"
+status: approved
+approved_by: "Human Architect / Project Owner"
+approved_at: "2026-12-13"
+approval_method: "structured_choice_in_session"
+signature: "Human chọn 'full 26 process, không mang theo lịch sử THEMA' (phiên 2026-12-13) — port SDD v3.1.1 baseline."
+updated: "2026-12-13"
+note: >
+  Profile chính thức của Emotional-Agent theo Spec-Driven Development Guide v3.1.1
+  (9 Gates G1–G9 + Observe/Evaluate, QGP v0.3.1). Đây là bản port cấu trúc từ THEMA
+  (SDD-PORT-2026-001), không mang theo lịch sử/chu kỳ của THEMA.
+  QGP core (DIMENSION_CATALOG/GATE_MATRIX/QA_GATE_PROTOCOL) giữ nguyên; phần miền
+  (invariant, tech stack, evidence) được viết lại cho nghiên cứu SNN-RL.
+
+project:
+  name: "Emotional-Agent (SNN-RL Hybrid)"
+  repo: "/home/hoang/Demo/emotional-agent"
+  owner: "Human Architect / Project Owner"
+  description: >
+    Nghiên cứu agent lai Spiking Neural Network + Q-Learning (Neural Darwinism,
+    sleep consolidation, social learning) chạy trên Theus Rust Core với context
+    POP (Process-Oriented Programming) và dashboard realtime.
+
+risk:
+  tier: "T2"
+  criticality: "research-critical: tính đúng đắn của tín hiệu học và khả năng tái lập thực nghiệm"
+  multi_tenant: false
+  internet_facing: false
+  data_classes: ["internal", "experiment-results", "model-checkpoints"]
+
+domain:
+  packs: ["snn-rl-research"]
+  regulatory: []
+  extra_invariants:
+    - id: "EA-HEAVY-PREFIX"
+      desc: >
+        Mọi Tensor/model/optimizer/buffer lớn gắn vào Domain Context MUST có tiền tố
+        `heavy_` để Theus Engine bỏ qua copy-on-write deepcopy (Zero-Copy). Vi phạm
+        gây MemoryError/QuotaPanic hoặc latency O(N²).
+    - id: "EA-POP-WRITE"
+      desc: >
+        Chỉ `@process` (qua `outputs=[...]`) hoặc `with engine.edit()` được ghi context.
+        Cấm mutate trực tiếp từ ngoài cơ chế POP.
+    - id: "EA-ENGINE-EDIT"
+      desc: >
+        `TheusEngine.edit()` MUST lấy `self._core.state.version` TRƯỚC `yield`; cấm gọi
+        property `self.state` sau `yield` (property này trigger `_sync_registry_from_core()`
+        và rollback mọi write chưa commit — INC-032).
+    - id: "EA-METRIC-SEMANTICS"
+      desc: >
+        Metric MUST phản ánh đúng nguồn: `avg_reward != 0` khi `avg_wall_hit_count > 0`;
+        `debug_q_table_size` phải tăng khi học; cấm ghi metric tổng hợp từ giá trị mặc định
+        hoặc giá trị đã bị rollback.
+    - id: "EA-DELTA-RETURN"
+      desc: >
+        `@process` MUST trả delta tối thiểu thay vì clone/trả toàn bộ domain dict
+        (INC-030 — tránh commit latency O(N²)).
+    - id: "EA-METRICS-APPEND"
+      desc: >
+        `metrics.jsonl` là append-only theo run; cấm ghi trùng episode trong cùng run
+        hoặc ghi đè lịch sử đã công bố.
+    - id: "EA-DECAY"
+      desc: >
+        `current_exploration_rate` chỉ decay đúng 1 lần sau mỗi episode
+        (`decay_exploration_all_agents`), không decay trong từng step.
+
+tech_stack:
+  language: "Python 3.14"
+  framework: "PyTorch"
+  engine: "Theus 3.0.27 (Rust Core, editable install tại ../theus)"
+  config: "JSON experiments + YAML Flux workflow (workflows/orchestrator_flux.yaml)"
+  dashboard: "Next.js (dashboard/) + FastAPI/Socket.IO backend (src/dashboard/server.py)"
+  test: "pytest + ruff + pyright; sanity run experiments_sanity.json"
+  environment: "local Linux + .venv (REQUIRE_ENGINE=1 khi cần engine thật)"
+
+qa_model:
+  independent: true
+  qa_actor: "AI QA session độc lập (bất kỳ model/provider), read-only, session_id riêng + Human gate sign"
+  human_review_required: true
+  veto_power: true
+  no_self_approval: true
+  fresh_eyes_after_long_fix_chain: true
+
+agent_identity_policy:
+  new_session_per_process_run: true
+  reviewer_distinct_from_executor: true
+  platform_neutral: true
+  independence_requirements:
+    - "session_id mới, tách biệt cho từng Process Run"
+    - "danh tính tác nhân (actor_id) khác executor"
+    - "read-only với artifact được review"
+    - "không tự ký Gate/APR"
+  forbidden_hardcoding: >
+    Không khóa cứng tên tác nhân, model hay provider/nền tảng trong policy. Chỉ kiểm tra
+    các điều kiện độc lập ở trên.
+  authoring_and_review_on_same_platform: >
+    Được phép dùng cùng một nền tảng cho nhiều process soạn thảo và cả review, miễn mỗi
+    Process Run có session_id riêng và actor_id độc lập; cấm dùng chung session giữa hai
+    process hoặc giữa Executor và Reviewer.
+
+dimensions:
+  enabled: ["D01","D02","D03","D04","D05","D06","D07","D08","D09","D10","D11","D12","D13","D14","D15","D16"]
+  depth:
+    D01: "formal"   # experiment/episode/run identity
+    D02: "formal"   # metrics/checkpoint lifecycle
+    D03: "formal"   # CAS/commit race
+    D05: "formal"   # engine.edit/process output contract
+    D06: "formal"   # silent failure & recovery
+    D08: "formal"   # commit latency / tensor copy
+    D12: "formal"   # test integrity & regression
+    D14: "formal"   # auditability & traceability
+    D09: "light"    # secret/artifact supply chain
+    D10: "light"    # dataset/privacy nếu dùng dữ liệu ngoài
+    D15: "light"    # dashboard UX
+  interpretations:
+    D04: >
+      Repo không có authz/tenancy đa người dùng. D04 được áp dụng theo nghĩa
+      "quyền ghi": ai/process nào được mutate context, `outputs` contract,
+      `engine.edit()` scope, và việc cấm mutate ngoài POP.
+    D10: >
+      Áp dụng khi thực nghiệm dùng dữ liệu/log có thông tin cá nhân; mặc định N/A.
+    D15: >
+      Áp dụng cho dashboard realtime (Next.js) khi thay đổi UI/luồng hiển thị metrics.
+  waivers: []
+
+gates:
+  G1: {required: true, process_id: "P03-G1", qa_process: "P02-REQ-REVIEW"}
+  G2: {required: true, process_id: "P06-G2", qa_process: "P05-ADR-REVIEW"}
+  G3: {required: true, process_id: "P09-G3", qa_process: "P08-SFMECA-REVIEW"}
+  G4: {required: true, process_id: "P12-G4", qa_process: "P11-SPEC-REVIEW"}
+  G5: {required: true, process_id: "P15-G5", qa_process: "P14-TEST-DESIGN-REVIEW"}
+  G6: {required: true, process_id: "P18-G6", qa_process: "P17-CODE-DESIGN-REVIEW"}
+  G7: {required: true, process_id: "P21-G7", qa_process: "P20-TASK-REVIEW"}
+  G8: {required: true, process_id: "P24-G8", qa_process: "P23-IMPLEMENT-REVIEW"}
+  G9: {required: true, process_id: "P26-G9", qa_process: "P25-FINAL-QA"}
+  OE: {required: false, process_id: "OBSERVE-EVALUATE", qa_process: null}
+
+change_policy:
+  default_change_class: "feature"
+  hotfix_retro_days: 5
+  delta_review_allowed: ["bugfix","refactor","dependency_or_config"]
+  triggers_for_re_review: ["scope_change","data_model_change","authorization_change","new_dependency","dependency_cve","incident","performance_regression","post_g8_code_change","post_g9_incident","regulatory_change"]
+
+evidence:
+  candidate_sha_required: true
+  artifact_hash_required: true
+  reproducible_required: true
+  negative_and_at_rest_required: true
+  performance_evidence: "commit latency trước/sau (INC-030) + log số trường context khi D08 áp dụng"
+  behavior_evidence: "sanity run exit 0 + metrics.jsonl thật (avg_reward, avg_wall_hit_count, debug_q_table_size, neural_loss)"
+  store_location: "Documents/QA/Reports/ + Documents/QA/evidence/<CYCLE>/ + results/**/metrics.jsonl"
+
+process_governance:
+  cumulative_parameter_counters:
+    enabled: true
+    storage: "PROJECT_STATE.ocap.parameter_counters"
+    threshold: 3
+    reset_authority: "Human Architect via OCAP clearance"
+    reset_ledger: "PROJECT_STATE.ocap.reset_ledger"
+    agent_may_reset: false
+  feedback_cascade:
+    enabled: true
+    scope: "tất cả process liên quan đóng góp vào lỗi (không chỉ process liền trước)"
+    record_dir: "Documents/Feedback"
+    re_sign_affected_gates: true
+  input_binding:
+    enabled: true
+    matrix: "Governance/QGP/INPUT_DEPENDENCY_MATRIX.yaml"
+    per_process_section: "§13.1"
+    missing_input_action: "Blocked"
+  living_process_standard:
+    enabled: true
+    per_process_section: "§13.4"
+    derived_from: ["gate-approved upstream outputs", "AGENTS.md + SDD Guide + QGP", "active FEEDBACK", "active/reset OCAP"]
+
+notes: >
+  Profile v0.1.0 là baseline port SDD v3.1.1. Mọi thay đổi profile phải qua amendment
+  có Human sign-off và cập nhật PROJECT_STATE.artifact_format_policy/cycle tương ứng.

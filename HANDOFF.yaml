@@ -1,0 +1,152 @@
+schema_version: 2.0.0
+artifact_type: HANDOFF
+artifact_id: HANDOFF
+representation:
+  schema: HANDOFF_STRUCTURED
+  schema_version: 2.0.0
+  note: Bàn giao canonical dạng YAML; HANDOFF.md không tồn tại (FMT-HANDOFF-YAML).
+
+metadata:
+  canonical: true
+  project: EMOTIONAL-AGENT
+  guide_version: 3.1.1
+  qgp_profile: Governance/QGP/PROFILES/emotional-agent.yaml
+  updated_at: '2026-12-13T01:30:00+07:00'
+  supersedes: null
+  history_archive: "git log -- HANDOFF.yaml"
+
+current_state:
+  version: v2.1.0
+  date: '2026-12-13'
+  last_agent: "DeepSeek V4.1 Flash Free (SDD v3.1.1 port + INC authoring)"
+  session_goal: "Port full 26 process / 9 gate SDD v3.1.1 vào repo, không mang lịch sử THEMA"
+  status: >-
+    BLOCKED về mặt nghiên cứu — INC-032 (critical) xác nhận `engine.edit()` rollback mọi write.
+    Sanity check chạy exit 0 nhưng dữ liệu học là giả (avg_reward=0.0), KHÔNG dùng để đánh giá.
+  sdd_cycle:
+    id: SDD-2026-001
+    status: not_started
+    current_process: P01-REQ
+    process_status: not_started
+  ocap: clear
+  feedback: clear
+
+sdd_port:
+  id: SDD-PORT-2026-001
+  status: approved
+  approved_at: '2026-12-13'
+  human_statement: "full 26 process, không mang theo lịch sử THEMA"
+  delivered:
+    - "Process/P01-REQ … P26-G9/PROCESS_STANDARD.yaml (26 file, schema 2.0.0)"
+    - "PROJECT_STATE.yaml + HANDOFF.yaml (canonical)"
+    - "Governance/QGP/** (core + PROFILES/emotional-agent.yaml + DOMAIN_PACKS/snn-rl-research.md)"
+    - "Documents/Templates/** (REQ/ADR/SFMECA/TASK/DESIGN/TEST_CASE/APPROVAL/IMPLEMENTATION/VERIFICATION/INCIDENT)"
+    - "scripts/ci/check_sdd_v3_state.sh + check_process_standards.sh"
+    - "Documents/00_Documents_Map.md"
+  not_carried_over:
+    - "THEMA RUNS, Approvals lịch sử, History archive, chu kỳ SDD-2026-001 của THEMA"
+    - "Hai script CI đặc thù PostgreSQL RLS/Go (check_collection_authz, check_test_integrity)"
+  adaptations:
+    - "Risk tier T1 → T2 (research repo, single user, local)"
+    - "DMS domain → SNN-RL domain (D01 experiment/episode, D02 metrics/checkpoint, …)"
+    - "Go/Postgres/SeaweedFS → Python/PyTorch/Theus Rust Core/Next.js dashboard"
+    - "P3 invariants viết mới theo INC-030/INC-031/INC-032 + conventions repo"
+
+priorities:
+  - id: P0
+    title: "Vá INC-032 (chặn toàn bộ nghiên cứu)"
+    state: open
+    items:
+      - "Sửa `TheusEngine.edit()` trong `../theus/theus/engine.py`: lấy `self._core.state.version` TRƯỚC `yield`, không gọi property `self.state` sau `yield`."
+      - "Thêm test hồi quy `tests/test_engine_edit_contract.py` (nâng cấp `scripts/legacy_trash/repro_edit_check.py`), assert cả Python side và Rust Core side."
+      - "Sau khi vá: chạy lại sanity, xác nhận `avg_reward != 0.0` khi `avg_wall_hit_count > 0`, `debug_q_table_size` tăng, `neural_loss` xuất hiện."
+      - "Rà soát 6 call-site `engine.edit()` trong `src/agents/rl_agent.py` (dòng 93, 144, 158, 225, 298, 326)."
+    sdd_note: "Chạy như chu kỳ SDD-2026-001 (P01 → … → G9); APR G7 phải liệt kê path cross-repo `../theus/`."
+
+  - id: P1
+    title: "Kiểm chứng ngữ nghĩa sanity check"
+    state: blocked_by_inc032
+    items:
+      - "Đã chạy `python run_experiments.py --config experiments_sanity.json --max-episodes 5 --headless` → exit 0, không exception, log `logs/audit.log` sạch."
+      - "Chưa đạt: `avg_reward = 0.0` ở cả 5 episode trong khi `avg_wall_hit_count` = 33–44 ⇒ metrics vô nghĩa do INC-032."
+      - "Phải chạy lại sau khi vá và lưu bằng chứng vào `Documents/QA/evidence/SDD-2026-001/`."
+
+  - id: P1b
+    title: "Hai lỗi phụ phát hiện cùng phiên (xem INC-032 § Related Findings)"
+    state: open
+    items:
+      - "`src/orchestrator/processes/p_aggregate_results.py`: đổi `outputs=['domain']` → `outputs=['domain.experiments']` và trả list mới thay vì mutate `exp_def.aggregated_data` (plot/analysis luôn báo 'No data')."
+      - "`metrics.jsonl` tích lũy qua các run (65 dòng / 60 unique, trùng episode 0–4): rotate khi `initialize_active_experiment` hoặc dedupe theo `episode` trong aggregate."
+
+  - id: P2
+    title: "Dashboard realtime"
+    state: open
+    items:
+      - "Khởi chạy `python -m uvicorn src.dashboard.server:socket_app --host 0.0.0.0 --port 8000`."
+      - "Xác minh `resolve_metrics_path()` quét đúng `results/**/metrics.jsonl` mới nhất."
+      - "Kiểm tra Socket.IO truyền metrics về Frontend (`dashboard/`)."
+
+  - id: P3
+    title: "Tối ưu Process Contracts (INC-030)"
+    state: open
+    items:
+      - "Rà `src/processes/` và `src/orchestrator/processes/`: đảm bảo trả delta tối thiểu, không clone/trả full domain dict."
+      - "Đo lại commit latency khi Theus cập nhật Delta-Aware Sync."
+
+  - id: P4
+    title: "Chuẩn hoá test tự động"
+    state: open
+    items:
+      - "Tạo `tests/test_sanity_pipeline.py` (pytest) chạy 2 episode + assert metric semantics."
+      - "Chạy `bash scripts/ci/check_sdd_v3_state.sh` và `bash scripts/ci/check_process_standards.sh` trong CI."
+
+next_allowed_action:
+  process: P01-REQ
+  run_id: null
+  preconditions:
+    - "OCAP/FEEDBACK đang clear."
+    - "Nạp context theo AGENTS.md §6.2."
+    - "Mở run R0 + xác minh input binding (INC-032) + instantiate standard R2 trước hoạt động đầu tiên."
+  forbidden:
+    - "Không sửa code (kể cả `../theus/`) trước G7/APR."
+    - "Không tự ký Gate/APR."
+    - "Không sửa ngược INC-032/INC-031 đã phát hành; tạo revision mới nếu cần."
+
+artifacts:
+  - {id: INC-032, path: Documents/Incidents/INC-032_EngineEdit_Silent_Rollback.md, status: open}
+  - {id: INC-031, path: Documents/Incidents/INC-031_ContextDomainAlias_EpisodeCounter_Freeze.md, status: resolved}
+  - {id: PROJECT_STATE, path: PROJECT_STATE.yaml}
+  - {id: SDD-PORT-2026-001, path: Documents/Approvals/SDD-PORT-2026-001.yaml, status: approved}
+  - {id: QGP-PROFILE, path: Governance/QGP/PROFILES/emotional-agent.yaml}
+  - {id: DOMAIN-PACK, path: Governance/QGP/DOMAIN_PACKS/snn-rl-research.md}
+
+document:
+  preamble:
+    - type: heading
+      level: 1
+      text: "HANDOFF — Emotional-Agent (SDD v3.1.1)"
+    - type: blockquote
+      lines:
+        - "[!NOTE]"
+        - "Đây là bản bàn giao canonical. Đọc AGENTS.md §6.2 để biết thứ tự nạp context đầu phiên."
+  sections:
+    - number: 1
+      heading: "1. Trạng thái hiện tại"
+      blocks:
+        - type: list
+          items:
+            - {kind: key_value, key: Version, value: "`v2.1.0`"}
+            - {kind: key_value, key: SDD cycle, value: "`SDD-2026-001` — `not_started`, process `P01-REQ`"}
+            - {kind: key_value, key: Blocker, value: "`INC-032` (critical) — `engine.edit()` rollback write; metrics không có nghĩa"}
+            - {kind: key_value, key: OCAP/FEEDBACK, value: "`clear` / `clear`"}
+    - number: 2
+      heading: "2. Việc tiếp theo"
+      blocks:
+        - type: list
+          items:
+            - {kind: bullet, text: "P0: vá `edit()` + regression test + chạy lại sanity (theo chu kỳ SDD-2026-001)."}
+            - {kind: bullet, text: "P1b: sửa `p_aggregate_results` và dedupe `metrics.jsonl`."}
+            - {kind: bullet, text: "P2–P4: dashboard, process contracts, pytest smoke test."}
+handoff:
+  schema_version: 1.0.0
+  sections: 2

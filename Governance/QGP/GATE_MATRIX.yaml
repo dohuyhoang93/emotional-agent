@@ -1,0 +1,209 @@
+version: 0.1.0
+status: approved
+approved_by: Human Architect / Project Owner
+approved_at: '2026-12-13'
+updated: '2026-12-13'
+normative: MUST = bắt buộc; SHOULD = khuyến nghị mạnh; MAY = tùy chọn
+note: 'Ma trận Gate x Dimension đồng bộ SDD Guide v3.1.0 (9 Gates G1–G9 + Observe/Evaluate). G6 = Code Design Approval; G7 = Execution Scope + APR; G8 = Candidate; G9 = Release. Giá trị: mandatory | conditional | not_applicable. "conditional" nghĩa là Profile/risk tier/domain pack quyết định.
+
+  '
+gates:
+  G1:
+    name: Requirement Approval (P03-G1)
+  G2:
+    name: Architecture Decision Approval (P06-G2)
+  G3:
+    name: Risk Acceptance & ADR Ratification (P09-G3)
+  G4:
+    name: SPEC Baseline Approval (P12-G4)
+  G5:
+    name: Test Design Approval (P15-G5)
+  G6:
+    name: Code Design Approval (P18-G6)
+  G7:
+    name: Execution Scope Approval & APR (P21-G7)
+  G8:
+    name: Implementation Candidate Approval (P24-G8)
+  G9:
+    name: Final QA & Release Approval (P26-G9)
+  OE:
+    name: Observe & Evaluate (Post-G9)
+matrix:
+  D01:
+    G1: mandatory
+    G2: mandatory
+    G3: mandatory
+    G4: mandatory
+    G5: mandatory
+    G6: mandatory
+    G7: conditional
+    G8: conditional
+    G9: conditional
+    OE: not_applicable
+  D02:
+    G1: mandatory
+    G2: mandatory
+    G3: mandatory
+    G4: mandatory
+    G5: mandatory
+    G6: mandatory
+    G7: not_applicable
+    G8: conditional
+    G9: mandatory
+    OE: mandatory
+  D03:
+    G1: conditional
+    G2: mandatory
+    G3: mandatory
+    G4: mandatory
+    G5: mandatory
+    G6: mandatory
+    G7: not_applicable
+    G8: conditional
+    G9: mandatory
+    OE: conditional
+  D04:
+    G1: mandatory
+    G2: mandatory
+    G3: mandatory
+    G4: mandatory
+    G5: mandatory
+    G6: conditional
+    G7: conditional
+    G8: mandatory
+    G9: mandatory
+    OE: conditional
+  D05:
+    G1: conditional
+    G2: mandatory
+    G3: conditional
+    G4: mandatory
+    G5: mandatory
+    G6: mandatory
+    G7: mandatory
+    G8: mandatory
+    G9: mandatory
+    OE: conditional
+  D06:
+    G1: conditional
+    G2: mandatory
+    G3: mandatory
+    G4: mandatory
+    G5: conditional
+    G6: conditional
+    G7: conditional
+    G8: conditional
+    G9: mandatory
+    OE: mandatory
+  D07:
+    G1: conditional
+    G2: mandatory
+    G3: conditional
+    G4: mandatory
+    G5: conditional
+    G6: conditional
+    G7: conditional
+    G8: conditional
+    G9: mandatory
+    OE: mandatory
+  D08:
+    G1: conditional
+    G2: mandatory
+    G3: conditional
+    G4: mandatory
+    G5: conditional
+    G6: conditional
+    G7: conditional
+    G8: conditional
+    G9: mandatory
+    OE: mandatory
+  D09:
+    G1: conditional
+    G2: mandatory
+    G3: mandatory
+    G4: mandatory
+    G5: mandatory
+    G6: mandatory
+    G7: not_applicable
+    G8: conditional
+    G9: mandatory
+    OE: conditional
+  D10:
+    G1: mandatory
+    G2: mandatory
+    G3: mandatory
+    G4: mandatory
+    G5: conditional
+    G6: conditional
+    G7: not_applicable
+    G8: conditional
+    G9: mandatory
+    OE: mandatory
+  D11:
+    G1: conditional
+    G2: conditional
+    G3: conditional
+    G4: mandatory
+    G5: mandatory
+    G6: conditional
+    G7: not_applicable
+    G8: conditional
+    G9: mandatory
+    OE: conditional
+  D12:
+    G1: mandatory
+    G2: conditional
+    G3: conditional
+    G4: mandatory
+    G5: mandatory
+    G6: mandatory
+    G7: mandatory
+    G8: mandatory
+    G9: mandatory
+    OE: not_applicable
+  D13:
+    G1: conditional
+    G2: mandatory
+    G3: mandatory
+    G4: mandatory
+    G5: conditional
+    G6: mandatory
+    G7: mandatory
+    G8: mandatory
+    G9: mandatory
+    OE: mandatory
+  D14:
+    G1: mandatory
+    G2: mandatory
+    G3: mandatory
+    G4: mandatory
+    G5: mandatory
+    G6: mandatory
+    G7: mandatory
+    G8: mandatory
+    G9: mandatory
+    OE: mandatory
+  D15:
+    G1: conditional
+    G2: conditional
+    G3: not_applicable
+    G4: conditional
+    G5: conditional
+    G6: conditional
+    G7: conditional
+    G8: conditional
+    G9: conditional
+    OE: conditional
+  D16:
+    G1: conditional
+    G2: conditional
+    G3: conditional
+    G4: not_applicable
+    G5: not_applicable
+    G6: mandatory
+    G7: mandatory
+    G8: mandatory
+    G9: mandatory
+    OE: conditional
+port_record: SDD-PORT-2026-001
+ported_from: QGP v0.3.1 core (structure only)

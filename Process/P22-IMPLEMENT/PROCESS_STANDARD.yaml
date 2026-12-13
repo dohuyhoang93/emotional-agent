@@ -1,0 +1,204 @@
+# SDD v3.1.1 Process Standard — Emotional-Agent
+# Port cấu trúc từ THEMA; nội dung miền viết lại. Không mang lịch sử upstream.
+schema_version: 2.0.0
+artifact_type: PROCESS_STANDARD
+artifact_id: P22-IMPLEMENT
+representation:
+  schema: PROCESS_STANDARD_STRUCTURED
+  schema_version: 2.0.0
+  note: Markdown tables parsed into YAML arrays/mappings; P1-P4 semantics unchanged.
+metadata:
+  process_id: P22-IMPLEMENT
+  standard_version: 1.0.0
+  yaml_schema: PROCESS_STANDARD_STRUCTURED/2.0.0
+  owner: Human Architect / Project Owner
+  applicable_sdd_guide_version: 3.1.1
+  risk_tier_domain: T2 / SNN-RL Research (Emotional-Agent)
+  approved_by: '`pending_human_signature` (SDD-PORT-2026-001)'
+  clarification: '`SDD-PORT-2026-001` (2026-12-13) — port cấu trúc SDD v3.1.1 sang Emotional-Agent; P1–P4, Activity 0 và §13 giữ nguyên ngữ nghĩa, nội dung miền được viết lại.'
+standard:
+  control:
+    process_id: P22-IMPLEMENT
+    standard_version: 1.0.0
+    owner: Human Architect / Project Owner
+    applicable_sdd_guide_version: 3.1.1
+    risk_tier_domain: T2 / SNN-RL Research (Emotional-Agent)
+    approved_by: '`pending_human_signature` (SDD-PORT-2026-001)'
+    clarification: '`SDD-PORT-2026-001` (2026-12-13) — port cấu trúc SDD v3.1.1 sang Emotional-Agent; P1–P4, Activity 0 và §13 giữ nguyên ngữ nghĩa, nội dung miền được viết lại.'
+  purpose:
+    process_objective: Triển khai mã nguồn, contract, tests bám sát `SPEC`, `ADR`, `Test Design`, `CODE-DESIGN` và `TASK` trong đúng phạm vi `APR` G7 đã duyệt; thực hiện kiểm tra sơ bộ trên môi trường thật; cố định ứng viên bằng **Candidate Git Commit** và lập **Implementation Manifest (`IMP-*.yaml`)**.
+    expected_outcome: Candidate Git SHA cố định, test code thật chạy đạt sơ bộ, `Documents/Implementations/IMP-*.yaml` (trạng thái `candidate`), log bằng chứng sơ bộ.
+  preconditions:
+    required_previous_process_status: '`P21-G7` `completed`.'
+    required_gate: '`G7` (`APR-*.yaml` `status: approved` có chữ ký Human).'
+    input_artifact_ids_versions: '`APR-*.yaml` + SHA256, `TASK-*.md`, `CODE-DESIGN-*.md`, `SPEC`, `ADR`, `UT/IT-DESIGN`, `TEST_SPEC_*.yaml`.'
+    upstream_input_binding: mọi output đã Gate duyệt của process trước và TẤT CẢ process liên quan trước đó là nguyên liệu đầu vào; danh sách tường minh + ID/version/SHA256 ở §13.1.
+    required_hashes: 100% baseline hashes trong `APR-*.yaml` khớp file thực tế trên đĩa.
+    required_environment_permissions: Quyền sửa đúng danh sách file trong `APR.approved_scope.allowed`; môi trường local Linux với `.venv` (Python 3.14, torch), Theus editable install và Node (dashboard) để chạy kiểm tra sơ bộ.
+  scope:
+    in_scope: Viết/sửa code trong `APR.approved_scope.allowed`, viết test implementation theo `Test Design` (14 trường + `Implementation File` thật), cập nhật `TEST_SPEC_*.yaml` (`actual`, `evidence`, `test_status` từ kết quả chạy thật), chạy `scripts/test-ci.sh` & CI gates, tạo Candidate Commit, lập `IMP-*.yaml`.
+    out_of_scope: Tự tuyên bố `Verified` hoặc `Released`; sửa bất kỳ file ngoài `approved_scope.allowed` hoặc chạm `approved_scope.forbidden`; sửa baseline đã duyệt tại chỗ.
+    allowed_actions: Chỉnh sửa file trong scope APR, chạy `pytest` + sanity run trên `.venv`, tạo Candidate Commit trên git.
+    forbidden_actions: 'Xóa/skip/xfail test để suite xanh; sửa assertion chỉ để khớp bug; nuốt lỗi (`except: pass`); bịa SHA; log secret.'
+  parameters:
+    P1:
+      label: Must Achieve
+      items:
+      - id: P22-P1-01
+        rule: 100% file thay đổi trong `git diff` nằm trong `APR.approved_scope.allowed` và 0 vi phạm `approved_scope.forbidden`
+        measurement: So sánh `git diff --name-only` với `APR`
+        evidence: Scope diff check + `IMP-*.yaml`
+        severity: BLOCKER
+      - id: P22-P1-02
+        rule: Mọi Test Case trong `TEST_SPEC_*.yaml` có `Implementation File` (`<path>:<Func>`) tồn tại thật, không stub/mock logic cần test, đạt kiểm thử sơ bộ với `pytest` + sanity run (`REQUIRE_ENGINE=1`, 0 SKIP ngoài ngoại lệ đã duyệt)
+        measurement: '`pytest -q` + `python run_experiments.py --config experiments_sanity.json --max-episodes 2 --headless` (exit 0, log tái lập)'
+        evidence: Log + `TEST_SPEC_*.yaml`
+        severity: BLOCKER
+      - id: P22-P1-03
+        rule: Tạo Candidate Commit cố định trên Git và ghi đầy đủ `IMP-*.yaml` theo Phụ lục G SDD v3
+        measurement: '`git rev-parse HEAD` khớp `IMP.outputs.candidate_git_sha` và `PROJECT_STATE`'
+        evidence: '`IMP-*.yaml`, Git SHA'
+        severity: BLOCKER
+    P2:
+      label: Must Not Do
+      items:
+      - id: P22-P2-01
+        forbidden_action: Sửa file ngoài scope APR hoặc sửa baseline `REQ/ADR/SFMECA/SPEC/CODE-DESIGN/APR` tại chỗ
+        detection_method: git diff --name-only
+        evidence: Diff log
+        severity: BLOCKER
+      - id: P22-P2-02
+        forbidden_action: 'Xóa/skip/retry để che flaky test, nuốt lỗi (`except: pass`) trong process/agent, hoặc tự khai báo `Verified`'
+        detection_method: 'Review `P23`, `ruff check`, `pyright`, grep `except: pass`'
+        evidence: REVIEW-IMPLEMENTATION-*.md
+        severity: BLOCKER
+    P3:
+      label: Must Not Violate
+      items:
+      - id: P22-P3-01
+        invariant: '`0` file thay đổi ngoài `APR.approved_scope.allowed`; đặc biệt mọi thay đổi `../theus/` phải nằm trong scope'
+        verification_method: '`git diff --name-only` + `git -C ../theus status --short`'
+        evidence: '`P22-IMPLEMENT` run record + artifact được review'
+        severity: BLOCKER
+      - id: P22-P3-02
+        invariant: 'Metric MUST phản ánh đúng nguồn: `avg_reward != 0` khi `avg_wall_hit_count > 0`; cấm ghi metric tổng hợp từ giá trị mặc định/đã rollback'
+        verification_method: Đối chiếu `results/**/metrics.jsonl` với log episode; chạy sanity và kiểm `avg_reward`, `debug_q_table_size`, `neural_loss`
+        evidence: '`P22-IMPLEMENT` run record + artifact được review'
+        severity: BLOCKER
+      - id: P22-P3-03
+        invariant: '`TheusEngine.edit()` MUST lấy `self._core.state.version` TRƯỚC `yield` và không gọi property `self.state` sau `yield` (INC-032)'
+        verification_method: Đọc `../theus/theus/engine.py::edit()`; test hồi quy `tests/test_engine_edit_contract.py` phải fail nếu property `state` được gọi trong write-path
+        evidence: '`P22-IMPLEMENT` run record + artifact được review'
+        severity: BLOCKER
+      - id: P22-P3-04
+        invariant: Cấm fake/placeholder Candidate SHA hoặc tự khai `Verified` khi chưa chạy lệnh
+        verification_method: '`git rev-parse HEAD` khớp `IMP.outputs.candidate_git_sha`; log lệnh + exit code tồn tại'
+        evidence: '`P22-IMPLEMENT` run record + artifact được review'
+        severity: BLOCKER
+    P4:
+      label: Must Not Exceed
+      items:
+      - id: P22-P4-01
+        limit: '`0` file sửa ngoài `approved_scope.allowed`; không vượt ngưỡng latency/limit ghi trong `SPEC`/`APR`'
+        measurement_method: Diff check + benchmark/EXPLAIN log
+        evidence: '`IMP-*.yaml`, log đo'
+        severity: HIGH
+  activities:
+  - step: 0
+    title: Instantiate & Freeze Living Standard (hoạt động 0 — bắt buộc)
+    description: tạo bản instantiate cho run hiện tại từ input đã Gate duyệt + role SDD + FEEDBACK + OCAP; ghi `standard_version`, `derived_from`, diff; tính SHA256 và đóng băng **trước** mọi hoạt động dưới đây. Instantiate sau hoạt động ⇒ run `INVALID`.
+  - step: 1
+    text: Xác minh `APR-*.yaml`, đối chiếu toàn bộ baseline hashes, chạy `scripts/ci/check_sdd_v3_state.sh`.
+  - step: 2
+    text: Triển khai code và test implementation theo đúng thứ tự trong `TASK-*.md` và `CODE-DESIGN-*.md` (chạy trên `.venv` + Theus engine local).
+  - step: 3
+    text: Cập nhật `TEST_SPEC_*.yaml` từ kết quả chạy thật (không điền trước/giả định), chạy `scripts/test-ci.sh` và `scripts/ci/check_test_integrity.sh`.
+  - step: 4
+    text: Tạo Candidate Commit trên Git để cố định **Candidate Git SHA**.
+  - step: 5
+    text: Lập `Documents/Implementations/IMP-*.yaml`, cập nhật `PROJECT_STATE.yaml` (`review_pending`, `candidate_git_sha`) và `HANDOFF.yaml` cho `P23-IMPLEMENT-REVIEW`.
+  outputs:
+    artifact_ids_types: Mã nguồn & test trong scope, `TEST_SPEC_*.yaml` đã cập nhật kết quả sơ bộ, Candidate Commit SHA, `Documents/Implementations/IMP-*.yaml`, `Process/P22-IMPLEMENT/RUNS/RUN-*.yaml`.
+    required_sections_fields: Đủ Phụ lục G SDD v3 + lệnh/exit code/log tái lập.
+    required_hash: Candidate Git SHA và SHA256 của `IMP-*.yaml` + `TEST_SPEC_*.yaml`.
+  acceptance_criteria:
+  - '`100%` file thay đổi nằm trong `APR.approved_scope.allowed`.'
+  - '`ruff check`, `pytest -q`, sanity run (`REQUIRE_ENGINE=1`), dashboard build (nếu có) và CI scripts chạy xanh trên `.venv`.'
+  - Candidate Commit SHA đã tạo; `IMP-*.yaml`, `PROJECT_STATE.yaml` (`review_pending`) và `HANDOFF.yaml` đã cập nhật.
+  review_requirements:
+    independent_reviewer: '`P23-IMPLEMENT-REVIEW` (tác nhân QA độc lập, read-only, kiểm tra trên đúng Candidate SHA).'
+    read_only_requirement: Có.
+    review_checklist: §4.23 SDD v3 + QGP toàn bộ dimension áp dụng.
+    required_qa_verdict_severity: '`PASS` hoặc `PASS_WITH_CONDITIONS` (0 `BLOCKER/HIGH`).'
+  ocap:
+    violation_counter_key: '`<CYCLE>-P22-<PARAMETER_ID>` (lưu tại `PROJECT_STATE.ocap.parameter_counters`; tăng tích lũy mọi run; chỉ OCAP/Human reset — §13.2)'
+    third_violation_action: Block process, lập `OCAP-*.md`.
+    immediate_block_conditions: Chạm `scope.forbidden`, sửa baseline đã duyệt, giả mạo SHA/kết quả test, hoặc lộ secret.
+    human_clearance_authority: Đỗ Huy Hoàng (Human Architect & Product Owner).
+  stop_conditions:
+  - Thiếu `APR` hợp lệ hoặc hash lệch; không chạy được `pytest`/sanity trên `.venv` + Theus engine; phát hiện khuyết tật trong `SPEC`/`ADR`/`CODE-DESIGN`/`Test Design` (kích hoạt `FEEDBACK`).
+  handoff:
+    next_process_id: P23-IMPLEMENT-REVIEW
+    required_input_for_next_process: Candidate Git SHA, `IMP-*.yaml`, `APR-*.yaml`, `TEST_SPEC_*.yaml`, logs chạy sơ bộ.
+    restrictions: Không tự sửa code khi đang `review_pending`; mọi sửa đổi sau khi tạo Candidate Commit đều làm vô hiệu review/SHA cũ và bắt buộc tạo Candidate SHA mới.
+  input_binding:
+    statement: Process `P22-IMPLEMENT` MUST lấy **output đã Gate phê duyệt** của process liền trước và **TẤT CẢ process liên quan trước đó** làm nguyên liệu đầu vào. Không được chỉ dựa vào process liền trước và không được suy diễn thay thế output còn thiếu.
+    items:
+    - source: P01–P21 baselines
+      artifacts:
+      - REQ
+      - ADR
+      - SFMECA
+      - SPEC
+      - UT/IT-DESIGN
+      - TEST_SPEC
+      - CODE-DESIGN
+      - TASK
+      condition: G1–G6 approved
+    - source: P21-G7
+      artifacts:
+      - APR-*.yaml
+      - GATE-*-G7.yaml
+      condition: G7/APR approved (cổng duy nhất cấp quyền code)
+    - source: Cross-repo engine (../theus)
+      artifacts:
+      - ../theus/theus/engine.py
+      - PROJECT_STATE.yaml
+      condition: Khi thay đổi chạm write-path/CAS/context commit
+    rules:
+    - Thiếu bất kỳ input nào ⇒ process `Blocked`; không được chạy.
+    - Input phải đúng version + SHA256 khớp Gate gần nhất; artifact đổi ⇒ input hết hiệu lực.
+    - Run log MUST ghi bảng input binding đã xác minh (process, artifact, version, SHA256, gate).
+    - Khi upstream bị đánh dấu **FEEDBACK**, input của nó không còn hợp lệ cho tới khi chạy lại + ký lại Gate.
+    minimum_gate: G7
+  counter_policy:
+    rules:
+    - Mỗi `parameter_id` (P1–P4) có **một biến đếm vi phạm tích lũy** tại `PROJECT_STATE.ocap.parameter_counters["<CYCLE>/<PROCESS>/<PARAMETER_ID>"]`.
+    - Mỗi vi phạm — ở **mọi run**, không chỉ run hiện tại — MUST tăng counter thêm 1 và cập nhật `last_violation`, `last_run`, `severity`.
+    - Chạm ngưỡng **3** → dừng process, đặt `ocap.status = blocked`, lập `Documents/OCAP/OCAP-*.md`. Vi phạm lần 1 gây nguy cơ mất dữ liệu/lộ secret/vượt quyền/sửa baseline/APR trái phép → block ngay.
+    - '**Chỉ OCAP (Human clearance authority) được reset counter**, sau khi remediation được xác minh và Human phê duyệt; ghi `ocap.reset_ledger` (counter_key, reset_by, reset_at, reason, evidence SHA256, ocap_id).'
+    - Agent/tác nhân tạo artifact **KHÔNG ĐƯỢC** tự reset, tự xóa counter hoặc tự đóng OCAP.
+  feedback_cascade:
+    rules:
+    - Khi process này hoặc process sau phát hiện output của một process trước sai bản chất, MUST mở `Documents/Feedback/FBK-*.md` và đặt `feedback.status = blocked`.
+    - FBK MUST chỉ rõ **chuỗi nguyên nhân gốc** và đánh dấu `feedback` lên **mọi process trước đó có liên quan đóng góp vào lỗi**, không chỉ process liền trước.
+    - FBK MUST được phát hành (ID, root_cause_chain, affected_processes, artifact/hash liên quan, hành động khắc phục, danh sách Gate/hash phải ký lại).
+    - Các process bị đánh dấu MUST chạy lại bằng Run mới và ký lại Gate bị ảnh hưởng trước khi được dùng làm input hợp lệ trở lại.
+    - 'Ví dụ: `P14-TEST-DESIGN-REVIEW` `BLOCKED` output của `P13` do lỗi bắt nguồn từ `P10-SPEC` ⇒ FBK đánh dấu cả `P13` **và** `P10` (cùng các process liên quan), không chỉ `P13`.'
+  living_standard:
+    rules:
+    - rule: '`PROCESS_STANDARD.yaml` **không phải tài liệu tạo một lần**. Mỗi run MUST tái lập (instantiate) standard **trước hoạt động nghiệp vụ đầu tiên** (hoạt động 0) từ:'
+      sources:
+      - Output đã **Gate approve** của process trước và các process liên quan (theo §13.1).
+      - '**Role SDD tối cao:** `AGENTS.md` + SDD Guide + `Governance/QGP/` Profile/Domain Pack + invariants.'
+      - '**FEEDBACK** đang active (§13.3).'
+      - '**OCAP** đang active hoặc vừa reset (§13.2).'
+    - rule: 'Bản instantiate MUST ghi: `standard_version` mới (semver), `derived_from` (process/artifact/gate/hash + FBK/OCAP ID) và diff so với bản trước.'
+    - rule: Bản instantiate là **artifact mở run (hoạt động 0)**, MUST được tạo **trước hoạt động nghiệp vụ đầu tiên**, đóng băng và ghi `instantiate_sha256`; **không phải output tạo sau khi đã thực thi**.
+    - rule: Reviewer độc lập MUST kiểm tra bản instantiate phản ánh đúng input + FEEDBACK + OCAP trước khi process được coi là `PASS`; với process review, người kiểm MUST khác executor của run review (hoặc Human).
+provenance:
+  ported_from: thema SDD v3.1.1 PROCESS_STANDARD_STRUCTURED/2.0.0 (structure only)
+  port_record: SDD-PORT-2026-001
+  ported_at: '2026-12-13'
+  history_carried_over: false
+  note: Không mang RUNS/Approvals/History của THEMA; nội dung miền Emotional-Agent viết mới.

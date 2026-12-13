@@ -1,0 +1,462 @@
+# INPUT_DEPENDENCY_MATRIX — SDD v3.1.1 (Emotional-Agent port, SDD-PORT-2026-001)
+version: 0.1.0
+status: approved
+approved_by: Human Architect / Project Owner
+approved_at: '2026-12-13'
+updated: '2026-12-13'
+guide_version: 3.1.1
+amendment: SDD-PORT-2026-001
+principle: 'Mỗi process MUST lấy output đã được Gate phê duyệt của process liền trước VÀ của TẤT CẢ process liên quan trước đó làm nguyên liệu đầu vào. Không được chỉ dựa vào process liền trước, không được suy diễn thay thế output còn thiếu. Danh sách tường minh dưới đây được nhúng vào §13.1 của từng PROCESS_STANDARD.yaml và tái xác minh (ID/version/SHA256) ở mỗi run.
+
+  '
+binding_rules:
+- Thiếu bất kỳ input bắt buộc nào ⇒ process ở trạng thái Blocked, không được chạy.
+- Input phải đúng version + SHA256 khớp Gate gần nhất; artifact đổi ⇒ input hết hiệu lực.
+- Process sau MUST chứng minh truy vết (traceability) tới từng input trong output của mình.
+- Khi upstream bị FEEDBACK, input của nó không còn hợp lệ cho tới khi chạy lại + ký lại Gate.
+- Mỗi run ghi input binding đã xác minh (process, artifact, version, sha256, gate) vào Run log.
+processes:
+  P01-REQ:
+    gate_required: null
+    upstream:
+    - source: Human Architect (Proposal)
+      artifacts:
+      - Proposal
+      - INC-*.md (nếu có)
+      condition: Khởi tạo SDD Cycle mới hoặc INCIDENT
+    - source: Governance / State
+      artifacts:
+      - PROJECT_STATE.yaml
+      - HANDOFF.yaml
+      - Governance/QGP/PROFILES/emotional-agent.yaml
+      - Governance/QGP/DOMAIN_PACKS/snn-rl-research.md
+      condition: Đọc đầu phiên
+  P02-REQ-REVIEW:
+    gate_required: null
+    upstream:
+    - source: P01-REQ
+      artifacts:
+      - REQ-*.md
+      - RUN-*-P01-*.yaml
+      condition: P01 completed (Draft)
+  P03-G1:
+    gate_required: null
+    upstream:
+    - source: P01-REQ
+      artifacts:
+      - REQ-*.md
+      condition: G1 chưa ký
+    - source: P02-REQ-REVIEW
+      artifacts:
+      - REVIEW-REQ-*.md
+      - RUN-*-P02-*.yaml
+      condition: P02 completed (PASS/PASS_WITH_CONDITIONS)
+  P04-ADR:
+    gate_required: G1
+    upstream:
+    - source: P01-REQ
+      artifacts:
+      - REQ-*.md
+      condition: G1 approved
+    - source: Architecture baseline
+      artifacts:
+      - Documents/Architecture/NEURAL_BRAIN_ARCHITECTURE.md
+      - Documents/Architecture/V3_AGENT_PIPELINE.md
+      condition: Read-only reference (kiến trúc & pipeline hiện hữu)
+  P05-ADR-REVIEW:
+    gate_required: G1
+    upstream:
+    - source: P04-ADR
+      artifacts:
+      - ADR-*.md
+      - RUN-*-P04-*.yaml
+      condition: P04 completed
+    - source: P01-REQ
+      artifacts:
+      - REQ-*.md
+      condition: G1 approved
+  P06-G2:
+    gate_required: null
+    upstream:
+    - source: P04-ADR
+      artifacts:
+      - ADR-*.md
+      condition: G2 chưa ký
+    - source: P05-ADR-REVIEW
+      artifacts:
+      - REVIEW-ADR-*.md
+      - RUN-*-P05-*.yaml
+      condition: P05 completed
+    - source: P01-REQ
+      artifacts:
+      - REQ-*.md
+      condition: G1 approved
+  P07-SFMECA:
+    gate_required: G2
+    upstream:
+    - source: P04-ADR
+      artifacts:
+      - ADR-*.md
+      condition: G2 approved
+    - source: P01-REQ
+      artifacts:
+      - REQ-*.md
+      condition: G1 approved
+    - source: P06-G2
+      artifacts:
+      - GATE-*-G2.yaml
+      condition: G2 approved
+  P08-SFMECA-REVIEW:
+    gate_required: G2
+    upstream:
+    - source: P07-SFMECA
+      artifacts:
+      - SFMECA-*.md
+      - RUN-*-P07-*.yaml
+      condition: P07 completed
+    - source: P04-ADR
+      artifacts:
+      - ADR-*.md
+      condition: G2 approved
+    - source: P01-REQ
+      artifacts:
+      - REQ-*.md
+      condition: G1 approved
+  P09-G3:
+    gate_required: null
+    upstream:
+    - source: P07-SFMECA
+      artifacts:
+      - SFMECA-*.md
+      condition: P08 completed
+    - source: P08-SFMECA-REVIEW
+      artifacts:
+      - REVIEW-SFMECA-*.md
+      - RUN-*-P08-*.yaml
+      condition: P08 PASS/PASS_WITH_CONDITIONS
+    - source: P04-ADR / P01-REQ
+      artifacts:
+      - ADR-*.md
+      - REQ-*.md
+      condition: G1/G2 approved
+  P10-SPEC:
+    gate_required: G3
+    upstream:
+    - source: P01-REQ
+      artifacts:
+      - REQ-*.md
+      condition: G1 approved
+    - source: P04-ADR
+      artifacts:
+      - ADR-*.md
+      condition: G2 approved
+    - source: P07-SFMECA
+      artifacts:
+      - SFMECA-*.md
+      condition: G3 approved
+    - source: P09-G3
+      artifacts:
+      - GATE-*-G3.yaml
+      condition: G3 approved (risk accepted, ADR ratified)
+  P11-SPEC-REVIEW:
+    gate_required: G3
+    upstream:
+    - source: P10-SPEC
+      artifacts:
+      - SPEC-*.md
+      - RUN-*-P10-*.yaml
+      condition: P10 completed
+    - source: P01-REQ / P04-ADR / P07-SFMECA
+      artifacts:
+      - REQ-*.md
+      - ADR-*.md
+      - SFMECA-*.md
+      condition: G3 approved
+  P12-G4:
+    gate_required: null
+    upstream:
+    - source: P10-SPEC
+      artifacts:
+      - SPEC-*.md
+      condition: P11 completed
+    - source: P11-SPEC-REVIEW
+      artifacts:
+      - REVIEW-SPEC-*.md
+      - RUN-*-P11-*.yaml
+      condition: P11 PASS/PASS_WITH_CONDITIONS
+    - source: P01-REQ / P04-ADR / P07-SFMECA
+      artifacts:
+      - REQ-*.md
+      - ADR-*.md
+      - SFMECA-*.md
+      condition: G3 approved
+  P13-TEST-DESIGN:
+    gate_required: G4
+    upstream:
+    - source: P01-REQ
+      artifacts:
+      - REQ-*.md
+      condition: G1 approved
+    - source: P04-ADR
+      artifacts:
+      - ADR-*.md
+      condition: G2 approved
+    - source: P07-SFMECA
+      artifacts:
+      - SFMECA-*.md
+      condition: G3 approved
+    - source: P10-SPEC
+      artifacts:
+      - SPEC-*.md
+      condition: G4 approved (SPEC baseline frozen)
+  P14-TEST-DESIGN-REVIEW:
+    gate_required: G4
+    upstream:
+    - source: P13-TEST-DESIGN
+      artifacts:
+      - UT-DESIGN-*.md
+      - IT-DESIGN-*.md
+      - TEST_SPEC_*.yaml
+      - RUN-*-P13-*.yaml
+      condition: P13 completed
+    - source: P01/P04/P07/P10
+      artifacts:
+      - REQ-*.md
+      - ADR-*.md
+      - SFMECA-*.md
+      - SPEC-*.md
+      condition: G1–G4 approved
+  P15-G5:
+    gate_required: null
+    upstream:
+    - source: P13-TEST-DESIGN
+      artifacts:
+      - UT-DESIGN-*.md
+      - IT-DESIGN-*.md
+      - TEST_SPEC_*.yaml
+      condition: P14 completed
+    - source: P14-TEST-DESIGN-REVIEW
+      artifacts:
+      - REVIEW-TEST-DESIGN-*.md
+      - RUN-*-P14-*.yaml
+      condition: P14 PASS/PASS_WITH_CONDITIONS
+    - source: P01/P04/P07/P10
+      artifacts:
+      - REQ-*.md
+      - ADR-*.md
+      - SFMECA-*.md
+      - SPEC-*.md
+      condition: G1–G4 approved
+  P16-CODE-DESIGN:
+    gate_required: G5
+    upstream:
+    - source: P01-REQ
+      artifacts:
+      - REQ-*.md
+      condition: G1 approved
+    - source: P04-ADR
+      artifacts:
+      - ADR-*.md
+      condition: G2 approved
+    - source: P07-SFMECA
+      artifacts:
+      - SFMECA-*.md
+      condition: G3 approved
+    - source: P10-SPEC
+      artifacts:
+      - SPEC-*.md
+      condition: G4 approved
+    - source: P13-TEST-DESIGN
+      artifacts:
+      - UT-DESIGN-*.md
+      - IT-DESIGN-*.md
+      - TEST_SPEC_*.yaml
+      condition: G5 approved
+    - source: Cross-repo engine (../theus)
+      artifacts:
+      - ../theus/theus/engine.py
+      - PROJECT_STATE.yaml
+      condition: Khi thay đổi chạm write-path/CAS/context commit
+  P17-CODE-DESIGN-REVIEW:
+    gate_required: G5
+    upstream:
+    - source: P16-CODE-DESIGN
+      artifacts:
+      - CODE-DESIGN-*.md
+      - RUN-*-P16-*.yaml
+      condition: P16 completed
+    - source: P01/P04/P07/P10/P13
+      artifacts:
+      - REQ-*.md
+      - ADR-*.md
+      - SFMECA-*.md
+      - SPEC-*.md
+      - UT/IT-DESIGN
+      - TEST_SPEC_*.yaml
+      condition: G1–G5 approved
+  P18-G6:
+    gate_required: null
+    upstream:
+    - source: P16-CODE-DESIGN
+      artifacts:
+      - CODE-DESIGN-*.md
+      condition: P17 completed
+    - source: P17-CODE-DESIGN-REVIEW
+      artifacts:
+      - REVIEW-CODE-DESIGN-*.md
+      - RUN-*-P17-*.yaml
+      condition: P17 PASS/PASS_WITH_CONDITIONS
+    - source: P01/P04/P07/P10/P13
+      artifacts:
+      - REQ-*.md
+      - ADR-*.md
+      - SFMECA-*.md
+      - SPEC-*.md
+      - UT/IT-DESIGN
+      - TEST_SPEC_*.yaml
+      condition: G1–G5 approved
+  P19-TASK-DESIGN:
+    gate_required: G6
+    upstream:
+    - source: P01-REQ
+      artifacts:
+      - REQ-*.md
+      condition: G1 approved
+    - source: P04-ADR
+      artifacts:
+      - ADR-*.md
+      condition: G2 approved
+    - source: P07-SFMECA
+      artifacts:
+      - SFMECA-*.md
+      condition: G3 approved
+    - source: P10-SPEC
+      artifacts:
+      - SPEC-*.md
+      condition: G4 approved
+    - source: P13-TEST-DESIGN
+      artifacts:
+      - UT/IT-DESIGN
+      - TEST_SPEC_*.yaml
+      condition: G5 approved
+    - source: P16-CODE-DESIGN
+      artifacts:
+      - CODE-DESIGN-*.md
+      condition: G6 approved
+    - source: Cross-repo engine (../theus)
+      artifacts:
+      - ../theus/theus/engine.py
+      - PROJECT_STATE.yaml
+      condition: Khi thay đổi chạm write-path/CAS/context commit
+  P20-TASK-REVIEW:
+    gate_required: G6
+    upstream:
+    - source: P19-TASK-DESIGN
+      artifacts:
+      - TASK-*.md
+      - RUN-*-P19-*.yaml
+      condition: P19 completed
+    - source: P01/P04/P07/P10/P13/P16
+      artifacts:
+      - REQ/ADR/SFMECA/SPEC/TestDesign/CODE-DESIGN
+      condition: G1–G6 approved
+  P21-G7:
+    gate_required: null
+    upstream:
+    - source: P19-TASK-DESIGN
+      artifacts:
+      - TASK-*.md
+      condition: P20 completed
+    - source: P20-TASK-REVIEW
+      artifacts:
+      - REVIEW-TASK-*.md
+      - RUN-*-P20-*.yaml
+      condition: P20 PASS/PASS_WITH_CONDITIONS
+    - source: P01/P04/P07/P10/P13/P16
+      artifacts:
+      - REQ/ADR/SFMECA/SPEC/TestDesign/CODE-DESIGN
+      condition: G1–G6 approved
+  P22-IMPLEMENT:
+    gate_required: G7
+    upstream:
+    - source: P01–P21 baselines
+      artifacts:
+      - REQ
+      - ADR
+      - SFMECA
+      - SPEC
+      - UT/IT-DESIGN
+      - TEST_SPEC
+      - CODE-DESIGN
+      - TASK
+      condition: G1–G6 approved
+    - source: P21-G7
+      artifacts:
+      - APR-*.yaml
+      - GATE-*-G7.yaml
+      condition: G7/APR approved (cổng duy nhất cấp quyền code)
+    - source: Cross-repo engine (../theus)
+      artifacts:
+      - ../theus/theus/engine.py
+      - PROJECT_STATE.yaml
+      condition: Khi thay đổi chạm write-path/CAS/context commit
+  P23-IMPLEMENT-REVIEW:
+    gate_required: G7
+    upstream:
+    - source: P22-IMPLEMENT
+      artifacts:
+      - Candidate Git SHA
+      - IMP-*.yaml
+      - source/test diff
+      condition: P22 completed
+    - source: P01–P21 baselines
+      artifacts:
+      - REQ/ADR/SFMECA/SPEC/TestDesign/CODE-DESIGN/TASK/APR
+      condition: G1–G7 approved
+  P24-G8:
+    gate_required: G7
+    upstream:
+    - source: P22-IMPLEMENT
+      artifacts:
+      - Candidate Git SHA
+      - IMP-*.yaml
+      condition: P23 completed
+    - source: P23-IMPLEMENT-REVIEW
+      artifacts:
+      - REVIEW-IMPLEMENTATION-*.md
+      - RUN-*-P23-*.yaml
+      condition: P23 PASS/PASS_WITH_CONDITIONS
+    - source: P01–P21 baselines
+      artifacts:
+      - baseline artifacts + APR
+      condition: G1–G7 approved
+  P25-FINAL-QA:
+    gate_required: G8
+    upstream:
+    - source: P22-IMPLEMENT
+      artifacts:
+      - Candidate Git SHA
+      - IMP-*.yaml
+      condition: G8 approved
+    - source: P01–P21 baselines
+      artifacts:
+      - REQ/ADR/SFMECA/SPEC/TestDesign/CODE-DESIGN/TASK/APR
+      condition: G1–G7 approved
+  P26-G9:
+    gate_required: G8
+    upstream:
+    - source: P25-FINAL-QA
+      artifacts:
+      - VERIFY-*.md
+      - QA report
+      - Run-*-P25-*.md
+      condition: P25 completed
+    - source: P22-IMPLEMENT
+      artifacts:
+      - Candidate Git SHA
+      condition: G8 approved
+    - source: P01–P21 baselines
+      artifacts:
+      - all baselines + APR
+      condition: G1–G7 approved
+port_record: SDD-PORT-2026-001 (giữ cấu trúc QGP v0.3.1; không mang lịch sử THEMA)
