@@ -84,39 +84,104 @@ process_standard_policy:
 cycle:
   id: SDD-2026-001
   name: "Pilot — vá INC-032 (TheusEngine.edit silent rollback) và phục hồi tín hiệu học"
-  status: not_started
-  current_process: P01-REQ
-  current_run_id: null
-  process_status: not_started
-  last_completed_process: null
-  last_completed_run_id: null
-  last_completed_verdict: null
+  status: in_progress
+  current_process: P03-G1
+  current_run_id: RUN-SDD-2026-001-P03-001
+  process_status: completed
+  last_completed_process: P02-REQ-REVIEW
+  last_completed_run_id: RUN-SDD-2026-001-P02-001
+  last_completed_verdict: PASS_WITH_CONDITIONS
   current_reviewer: null
-  started_at: null
-  next_process: P01-REQ
+  started_at: '2026-12-14T15:26:30+07:00'
+  next_process: P04-ADR
+  p03_gate:
+    run_id: RUN-SDD-2026-001-P03-001
+    gate_record: Documents/Approvals/GATE-SDD-2026-001-G1.yaml
+    gate_record_sha256: 0c0f482bc8cac551ff32f8a6aa399b696b0681554431d51296bb03cb8541404b
+    status: approved
+    decision: approved
+    approver_id: 'human:do-huy-hoang'
+    approved_at: '2026-12-14T17:12:21+07:00'
+    ai_signed: false
+    decisions_recorded_at: '2026-12-14T16:36:16+07:00'
+    conditions_closed: [C-01, C-02]
+    conditions_pending: [C-03, C-04]
+    amendment: AMEND-EA-METRIC-SEMANTICS-2026-001
+    baseline_locked: true
+    baseline_sha256: 170217b266e009cc09672bd2870ef7e88120df19dcb05c208142894bc900dbf1
+  p02_review:
+    report: Documents/QA/Reports/REVIEW-REQ-CORE-2026-001.md
+    report_sha256: f6606bb165c76b79ca4ab0f2f2443b795c5de48812cad9c5f31658dfcbe2d6c0
+    run_id: RUN-SDD-2026-001-P02-001
+    independent_reviewer: cmdcode-agent-ecc0ee10
+    blockers: 0
+    high: 0
+    medium: 2
+    low: 2
+    open_conditions: [C-01, C-02, C-03, C-04]
   pilot_note: >
     Chu kỳ đầu tiên dùng để chứng minh quy trình 26 process/9 gate chạy được trên repo này.
     Đầu vào là INC-032; phạm vi dự kiến chạm `../theus/theus/engine.py` nên APR ở G7 MUST
     liệt kê path cross-repo.
-  gate_history_note: "Chưa có Gate nào được ký."
+  signed_gates:
+    - id: G1
+      name: Requirement Approval
+      status: approved
+      decision: approved
+      approver_id: 'human:do-huy-hoang'
+      approved_at: '2026-12-14T17:12:21+07:00'
+      gate_record: Documents/Approvals/GATE-SDD-2026-001-G1.yaml
+      gate_record_sha256: 0c0f482bc8cac551ff32f8a6aa399b696b0681554431d51296bb03cb8541404b
+      baseline:
+        artifact: Documents/Requirements/REQ-CORE-2026-001.md
+        version: 1
+        sha256: 170217b266e009cc09672bd2870ef7e88120df19dcb05c208142894bc900dbf1
+        locked: true
+      grants_code_permission: false
+  gate_history_note: "G1 Requirement Approval đã được Human ký ngày 2026-12-14 (approver_id: human:do-huy-hoang)."
 
-next_gate:
+last_gate:
   id: G1
-  process: P03-G1
-  gate_name: Requirement Approval
-  status: not_started
-  approver: Human Architect / Project Owner
+  name: Requirement Approval
+  status: approved
+  decision: approved
+  approver_id: 'human:do-huy-hoang'
+  approved_at: '2026-12-14T17:12:21+07:00'
+  gate_record: Documents/Approvals/GATE-SDD-2026-001-G1.yaml
+  gate_record_sha256: 0c0f482bc8cac551ff32f8a6aa399b696b0681554431d51296bb03cb8541404b
+  conditions_closed_at_gate: [C-01, C-02]
+  conditions_carried_forward: [C-03, C-04]
   grants_code_permission: false
 
+next_gate:
+  id: G2
+  process: P06-G2
+  gate_name: Architecture Decision Approval
+  status: not_ready
+  input_ready: false
+  requires: [P04-ADR, P05-ADR-REVIEW]
+  approver: Human Architect / Project Owner
+  grants_code_permission: false
+  note: "G1 đã ký; P04-ADR có thể bắt đầu. G2 chỉ họp sau khi P04 hoàn tất và P05 review xong."
+
 next_process:
-  id: P01-REQ
-  gate: null
+  id: P04-ADR
+  gate: G1
   run_id: null
+  blocked_until: null
   execution_order: >
-    Nạp context theo AGENTS.md §6.2, mở run R0, xác minh input binding (INC-032), instantiate
-    standard (R2) trước hoạt động nghiệp vụ đầu tiên, rồi soạn `Documents/Requirements/REQ-*.md`.
-  baseline_inputs: [Documents/Incidents/INC-032_EngineEdit_Silent_Rollback.md]
-  still_forbidden: "Không sửa code trước G7/APR; không tự ký Gate/APR."
+    G1 đã được Human ký (2026-12-14, REQ baseline bất biến sha256 170217b2…). P04-ADR có thể bắt đầu:
+    soạn ADR cho INC-032 (upstream patch vs shim, metrics rotate/dedupe, phạm vi _apply) với >= 2 phương án.
+    P04 không được tự thay đổi scope/AC đã ký ở G1; không cấp quyền code (G7/APR).
+  baseline_inputs:
+    - Documents/Requirements/REQ-CORE-2026-001.md
+    - Documents/QA/Reports/REVIEW-REQ-CORE-2026-001.md
+    - Documents/Approvals/GATE-SDD-2026-001-G1.yaml
+    - Process/P03-G1/RUNS/RUN-SDD-2026-001-P03-001.yaml
+    - Process/P03-G1/RUNS/RUN-SDD-2026-001-P03-001-STANDARD.yaml
+    - Process/P02-REQ-REVIEW/RUNS/RUN-SDD-2026-001-P02-001.yaml
+    - Process/P02-REQ-REVIEW/RUNS/RUN-SDD-2026-001-P02-001-STANDARD.yaml
+  still_forbidden: "Không sửa REQ/REVIEW tại chỗ; không tự ký Gate/APR; không sửa code trước G7."
 
 approval:
   status: pending
@@ -225,4 +290,4 @@ restrictions:
 - no_metric_from_rollback
 - no_history_rewrite_of_published_results
 
-updated_at: '2026-12-13T01:30:00+07:00'
+updated_at: '2026-12-14T17:12:21+07:00'

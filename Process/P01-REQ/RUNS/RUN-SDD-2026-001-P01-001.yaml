@@ -1,0 +1,36 @@
+schema_version: 2.0.0
+artifact_type: RUN_RECORD
+artifact_id: RUN-SDD-2026-001-P01-001
+representation:
+  schema: RUN_RECORD_STRUCTURED
+  schema_version: 1.0.0
+run:
+  run_id: RUN-SDD-2026-001-P01-001
+  cycle: SDD-2026-001
+  process: P01-REQ
+  sequence: '001'
+  executor: CommandCode CLI coding agent
+  actor_id: cmdcode-agent-54d9a6b5
+  session_id: 54d9a6b5-b19a-4adc-be81-addfae59922a
+  started_at: null
+  closed_at: '2026-12-14T15:24:10+07:00'
+  status: invalid_pre_instantiate
+  standard_instantiated: false
+  instantiate_sha256: null
+  business_artifacts_created: []
+  output_artifacts: []
+violation:
+  rule: AGENTS.md §2.5 + PROJECT_STATE.process_standard_policy.living_standard_order (R0→R1→R2→R3)
+  detail: >
+    Executor đọc bằng chứng mã nguồn/dữ liệu (src/agents/rl_agent.py, ../theus/theus/engine.py,
+    results/Optimization_Sanity_Check/metrics.jsonl, ...) trước khi mở run và trước hoạt động 0
+    (instantiate & freeze). Theo §2.5, mọi hoạt động nghiệp vụ MUST diễn ra sau instantiated_at;
+    do đó run này không thể được coi là hợp lệ và không được backfill instantiate.
+  remediation: >
+    Không sử dụng bất kỳ nội dung/ghi chú nào của run này làm output nghiệp vụ. Đóng run với
+    trạng thái invalid_pre_instantiate, mở RUN-SDD-2026-001-P01-002 và thực hiện lại đúng thứ tự
+    R0 → R1 → R2 → R3. Không có parameter_id P1–P4 nào bị vi phạm; không tự reset OCAP.
+  ocap_counter_increment: none (không phải vi phạm P1–P4)
+handoff:
+  superseded_by: RUN-SDD-2026-001-P01-002
+  note: Run 001 không có giá trị làm input cho bất kỳ process nào.

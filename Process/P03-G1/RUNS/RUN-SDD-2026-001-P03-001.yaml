@@ -1,0 +1,254 @@
+schema_version: 2.0.0
+artifact_type: RUN_RECORD
+artifact_id: RUN-SDD-2026-001-P03-001
+representation:
+  schema: RUN_RECORD_STRUCTURED
+  schema_version: 1.0.0
+run:
+  run_id: RUN-SDD-2026-001-P03-001
+  cycle: SDD-2026-001
+  process: P03-G1
+  sequence: '001'
+  executor: CommandCode CLI agent (P03-G1 gate preparation)
+  actor_id: cmdcode-agent-2011b1ac
+  session_id: 2011b1ac-7918-46f7-8f02-2014eb43b87a
+  mode: gate_preparation
+  started_at: '2026-12-14T16:14:52+07:00'
+  status: awaiting_human_signature
+  authority:
+    ai_can_sign_gate: false
+    designated_gate_signer: 'Human Architect / Project Owner (Đỗ Huy Hoàng)'
+    ai_scope: 'Chỉ chuẩn bị hồ sơ Gate ở trạng thái pending_human_signature.'
+r0_open_run:
+  opened_at: '2026-12-14T16:14:52+07:00'
+  business_activity_executed: false
+  note: >
+    Mở run + đăng ký executor/actor_id/session_id/timestamp. Việc đọc context theo AGENTS.md §6.2
+    là nạp context bắt buộc, không phải output nghiệp vụ; hồ sơ Gate chưa được tạo tại thời điểm này.
+r1_input_binding:
+  status: verified
+  verified_at: '2026-12-14T16:16:18+07:00'
+  missing: []
+  rules_checked:
+    - Tồn tại file trên đĩa
+    - SHA256 tính lại tại thời điểm verify, khớp HANDOFF/P01/P02 record
+    - Version/status đọc từ chính artifact
+    - P02 completed với verdict PASS_WITH_CONDITIONS (điều kiện tiên quyết của G1)
+    - REQ/REVIEW không đổi hash sau P02-REQ-REVIEW (P03 stop condition)
+    - FEEDBACK/OCAP clear
+  inputs:
+    - id: REQ-CORE-2026-001
+      source: P01-REQ
+      path: Documents/Requirements/REQ-CORE-2026-001.md
+      version: Draft
+      sha256: 170217b266e009cc09672bd2870ef7e88120df19dcb05c208142894bc900dbf1
+      gate: none
+      matches: HANDOFF.yaml artifacts[REQ-CORE-2026-001].sha256
+    - id: RUN-SDD-2026-001-P01-002
+      source: P01-REQ
+      path: Process/P01-REQ/RUNS/RUN-SDD-2026-001-P01-002.yaml
+      version: completed_reviewed
+      sha256: 72f29ee69717098c7f6338ba8ef7430df7fa6f9a3875e63cfa88575a818f5ef5
+      gate: none
+    - id: RUN-SDD-2026-001-P01-002-STANDARD
+      source: P01-REQ
+      path: Process/P01-REQ/RUNS/RUN-SDD-2026-001-P01-002-STANDARD.yaml
+      version: frozen (instantiate 1.0.0+run.002)
+      sha256: d25855386e3766d84273f553e1aaf9b9608b68dea95700b1446e5071048236cf
+      hash_note: instantiate_sha256
+      gate: none
+    - id: REVIEW-REQ-CORE-2026-001
+      source: P02-REQ-REVIEW
+      path: Documents/QA/Reports/REVIEW-REQ-CORE-2026-001.md
+      version: PASS_WITH_CONDITIONS (0 BLOCKER / 0 HIGH)
+      sha256: f6606bb165c76b79ca4ab0f2f2443b795c5de48812cad9c5f31658dfcbe2d6c0
+      gate: none (G1 chưa ký)
+      matches: HANDOFF.yaml artifacts[REVIEW-REQ-CORE-2026-001].sha256
+    - id: RUN-SDD-2026-001-P02-001
+      source: P02-REQ-REVIEW
+      path: Process/P02-REQ-REVIEW/RUNS/RUN-SDD-2026-001-P02-001.yaml
+      version: completed
+      sha256: 3d534d2f4dfb7c284d47d9f6ec692506c14db105347d7463aea6c02e97a06fff
+      gate: none
+    - id: RUN-SDD-2026-001-P02-001-STANDARD
+      source: P02-REQ-REVIEW
+      path: Process/P02-REQ-REVIEW/RUNS/RUN-SDD-2026-001-P02-001-STANDARD.yaml
+      version: frozen
+      sha256: 77a8560e9fe3c8aef180fa455fa9748165b1eeca8b233a76789294ace2c6555d
+      hash_note: instantiate_sha256
+      gate: none
+    - id: INC-032
+      source: Human Architect / Incident
+      path: Documents/Incidents/INC-032_EngineEdit_Silent_Rollback.md
+      version: INC-032 (open, critical)
+      sha256: 83eb22714599464aa298827182886475d096c53be64e9640c8ff3c08bda04690
+      gate: none
+    - id: PROCESS_STANDARD_P03
+      source: Process
+      path: Process/P03-G1/PROCESS_STANDARD.yaml
+      version: 1.0.0
+      sha256: 60314c3b76d608841476b4d14d1277ea5a2e332b91383428403006d99fd2f323
+      gate: SDD-PORT-2026-001 (approved)
+    - id: GATE_MATRIX
+      source: Governance / QGP
+      path: Governance/QGP/GATE_MATRIX.yaml
+      version: 0.1.0
+      sha256: 10b13840ea3c0ce0183e8fd527d36d964216edf840a6b2c11dfd0603ca4d01f5
+      gate: SDD-PORT-2026-001 (approved)
+    - id: QGP_PROFILE
+      source: Governance / QGP
+      path: Governance/QGP/PROFILES/emotional-agent.yaml
+      version: 0.1.0
+      sha256: 940528b0fb7e297c033b151b5516edd98a9871d3dd172e09f4d423eec74d01f5
+      gate: SDD-PORT-2026-001 (approved)
+    - id: DOMAIN_PACK
+      source: Governance / QGP
+      path: Governance/QGP/DOMAIN_PACKS/snn-rl-research.md
+      version: 0.1.0
+      sha256: b620ddde85733456a2b1b72374b4ccc2f33e9c9f9eef66c98f1ef73403e9d8ca
+      gate: SDD-PORT-2026-001 (approved)
+    - id: INPUT_DEPENDENCY_MATRIX
+      source: Governance / QGP
+      path: Governance/QGP/INPUT_DEPENDENCY_MATRIX.yaml
+      version: 0.1.0
+      sha256: 8358d09c6b0dcf6b8bc8d1a3d688b57da4af2e3a740d88f8756fb78d005fc309
+      gate: SDD-PORT-2026-001 (approved)
+    - id: QA_GATE_PROTOCOL
+      source: Governance / QGP
+      path: Governance/QGP/QA_GATE_PROTOCOL.md
+      version: 0.3.1
+      sha256: 6032a8cbf1d1cf67879b9c4c6a9d38903a6362dd56fcda1e2204df0b2da7db12
+      gate: SDD-PORT-2026-001 (approved)
+    - id: SDD_PORT_APPROVAL
+      source: Governance / Approvals
+      path: Documents/Approvals/SDD-PORT-2026-001.yaml
+      version: SDD-PORT-2026-001
+      sha256: 0bd5bdf319eedb67bede7fab37491b0595e42a0d03fc52c4a9b1aa5c912b4152
+      gate: approved (governance_port; không cấp quyền code)
+  feedback:
+    active: false
+  ocap:
+    active: false
+  verdict: PASS
+r2_instantiate:
+  status: frozen
+  instantiated_at: '2026-12-14T16:16:20+07:00'
+  standard_ref: Process/P03-G1/RUNS/RUN-SDD-2026-001-P03-001-STANDARD.yaml
+  standard_version: 1.0.0+run.001
+  base_standard_version: 1.0.0
+  instantiate_sha256: 4f6c1056bb2e1304ae7b0df0b99556359bf3d58e0f9e3c5a53cc94d870250ef2
+  hash_scope: 'SHA256 trên toàn bộ file sau khi thay giá trị trường instantiate_sha256 bằng null, giữ thụt lề.'
+  hash_verified: true
+  diff: none
+  feedback_active: false
+  ocap_active: false
+  note: >
+    Instantiate hoàn tất TRƯỚC khi soạn GATE-SDD-2026-001-G1.yaml (output nghiệp vụ).
+    PROJECT_STATE/HANDOFF đổi hash do run này cập nhật trạng thái — R4 không coi là input drift.
+r3_execution:
+  started_after_instantiate: true
+  started_at: '2026-12-14T16:16:20+07:00'
+  activities:
+    - step: 1
+      title: Xác minh P02 completed + SHA256 REQ/REVIEW
+      at: '2026-12-14T16:16:18+07:00'
+      detail: 'REQ sha=170217b2…, REVIEW sha=f6606bb1… khớp HANDOFF; P02 verdict PASS_WITH_CONDITIONS (0 BLOCKER/0 HIGH).'
+    - step: 2
+      title: Tạo hồ sơ Gate G1 ở trạng thái pending_human_signature
+      at: '2026-12-14T16:18:00+07:00'
+      artifact: Documents/Approvals/GATE-SDD-2026-001-G1.yaml
+      sha256: 39a2b095cb1c6de20545c92c0426694d73da5b3752833cd02ba69d9a97f10645
+      detail: 'Đủ artifacts[].sha256 + qa.report_id/verdict/reviewer_id; approver_id/approved_at để null; C-01..C-04 có owner/deadline/rationale/risk acceptance.'
+    - step: 3
+      title: Trình Human Architect (không ký thay)
+      at: '2026-12-14T16:19:00+07:00'
+      detail: 'Chờ Human xử lý C-01/C-02 và điền approval block. AI không chuyển decision.'
+    - step: 4
+      title: Tiếp nhận quyết định Human cho C-01/C-02/C-03
+      at: '2026-12-14T16:36:16+07:00'
+      detail: >
+        C-01 = thêm trường experiment_id cho metrics record; C-02 = chấp thuận amendment
+        EA-METRIC-SEMANTICS/INC-032 (q_table-growth → neural_loss/avg_q_predicted); C-03 = OK
+        (chốt wording tại P10). Ban hành AMEND-EA-METRIC-SEMANTICS-2026-001; cập nhật Gate Record
+        đóng C-01/C-02. Không đổi decision (vẫn pending_human_signature).
+      artifacts:
+        - id: AMEND-EA-METRIC-SEMANTICS-2026-001
+          path: Documents/Approvals/AMEND-EA-METRIC-SEMANTICS-2026-001.yaml
+          sha256: b67e5173266e4252027483274a1ac01f244c634c76bf55dd28e9fead4ae96ec3
+        - id: GATE-SDD-2026-001-G1
+          path: Documents/Approvals/GATE-SDD-2026-001-G1.yaml
+          sha256: f3033efcf3a49feb15db602b9a87047fd3adb03e1a60e6185376c72d7431bb47
+    - step: 5
+      title: Ghi nhận Human approve G1 + khóa baseline REQ
+      at: '2026-12-14T17:12:21+07:00'
+      detail: >
+        Human xác nhận tường minh: "Tôi xác nhận approve G1". Ghi decision=approved,
+        approver_id=human:do-huy-hoang, approved_at; khóa REQ-CORE-2026-001 thành baseline bất biến
+        (sha256 170217b2…). G1 không cấp quyền code; P04-ADR ready.
+      evidence: 'Human statement in P03-G1 session (this turn).'
+      artifacts:
+        - id: GATE-SDD-2026-001-G1
+          path: Documents/Approvals/GATE-SDD-2026-001-G1.yaml
+          sha256: 0c0f482bc8cac551ff32f8a6aa399b696b0681554431d51296bb03cb8541404b
+  decisions:
+    C-01:
+      status: closed_at_g1
+      decision: add_experiment_id_field
+      decided_by: 'Human Architect / Project Owner'
+      decided_at: '2026-12-14T16:36:16+07:00'
+    C-02:
+      status: closed_at_g1
+      decision: amend_ea_metric_semantics
+      amendment_id: AMEND-EA-METRIC-SEMANTICS-2026-001
+      decided_by: 'Human Architect / Project Owner'
+      decided_at: '2026-12-14T16:36:16+07:00'
+    C-03:
+      status: acknowledged
+      human_response: OK
+      resolution_at: P10-SPEC
+    C-04:
+      status: open
+      due: P22-IMPLEMENT
+  output_artifacts:
+    - id: GATE-SDD-2026-001-G1
+      path: Documents/Approvals/GATE-SDD-2026-001-G1.yaml
+      status: approved
+      sha256: 0c0f482bc8cac551ff32f8a6aa399b696b0681554431d51296bb03cb8541404b
+    - id: AMEND-EA-METRIC-SEMANTICS-2026-001
+      path: Documents/Approvals/AMEND-EA-METRIC-SEMANTICS-2026-001.yaml
+      status: approved_by_human
+      sha256: b67e5173266e4252027483274a1ac01f244c634c76bf55dd28e9fead4ae96ec3
+  status: completed
+  verdict: approved
+r4_independent_review:
+  mode: self_confirm_gate_run_pending_human
+  reviewer_actor_id: cmdcode-agent-2011b1ac
+  reviewer_session_id: 2011b1ac-7918-46f7-8f02-2014eb43b87a
+  standard_instantiate_sha256: 4f6c1056bb2e1304ae7b0df0b99556359bf3d58e0f9e3c5a53cc94d870250ef2
+  parameters_locked: 100%
+  verdict: confirmed_pending_gate_signature
+  reviewed_at: '2026-12-14T16:19:10+07:00'
+  note: >
+    R4 self-confirm chỉ xác nhận bản instantiate đã khóa 100% P1–P4 và đối soát đủ input/FEEDBACK/OCAP.
+    Đây KHÔNG phải phê duyệt Gate; hiệu lực G1 phụ thuộc chữ ký Human Architect.
+handoff:
+  next_process_id: P04-ADR
+  blocked_until: null
+  gate_to_sign: G1
+  gate_status: approved
+  gate_record: Documents/Approvals/GATE-SDD-2026-001-G1.yaml
+  gate_record_sha256: 0c0f482bc8cac551ff32f8a6aa399b696b0681554431d51296bb03cb8541404b
+  gate_signer: 'Human Architect / Project Owner'
+  ai_must_not_sign: true
+  baseline_locked:
+    artifact: Documents/Requirements/REQ-CORE-2026-001.md
+    version: 1
+    sha256: 170217b266e009cc09672bd2870ef7e88120df19dcb05c208142894bc900dbf1
+  required_input_for_next_process:
+    - 'REQ-CORE-2026-001.md (baseline + SHA256)'
+    - 'GATE-SDD-2026-001-G1.yaml (status: approved)'
+  open_conditions_at_gate: []
+  conditions_closed_at_gate: [C-01, C-02]
+  open_conditions_carried_forward: [C-03, C-04]
+  signature_pending: false
+  signature_recorded_at: '2026-12-14T17:12:21+07:00'

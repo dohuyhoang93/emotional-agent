@@ -1,0 +1,84 @@
+schema_version: 2.0.0
+artifact_type: AMENDMENT_RECORD
+artifact_id: AMEND-EA-METRIC-SEMANTICS-2026-001
+representation:
+  schema: AMENDMENT_RECORD_STRUCTURED
+  schema_version: 1.0.0
+  note: >
+    Amendment do Human Architect quyết định tại G1 (C-02). Không sửa tại chỗ baseline đã duyệt;
+    bản ghi này supersede các dòng invariant liên quan và là nguồn hiệu lực cho G4/G5.
+metadata:
+  cycle: SDD-2026-001
+  gate: G1
+  process: P03-G1
+  run_id: RUN-SDD-2026-001-P03-001
+  created_at: '2026-12-14T16:36:16+07:00'
+  created_by: cmdcode-agent-2011b1ac
+amends:
+  - target: Governance/QGP/PROFILES/emotional-agent.yaml
+    target_version: 0.1.0
+    target_sha256: 940528b0fb7e297c033b151b5516edd98a9871d3dd172e09f4d423eec74d01f5
+    scope: 'invariants.domain[EA-METRIC-SEMANTICS]; evidence_policy.behavior_evidence'
+  - target: Documents/Incidents/INC-032_EngineEdit_Silent_Rollback.md
+    target_sha256: 83eb22714599464aa298827182886475d096c53be64e9640c8ff3c08bda04690
+    scope: '§Expected-vs-Actual (debug_q_table_size); §Lessons Learned (q_table_size)'
+decision:
+  decided_by: 'Human Architect / Project Owner (Đỗ Huy Hoàng)'
+  decided_at: '2026-12-14T16:36:16+07:00'
+  method: human_decision_in_session
+  status: approved
+  source_statement: >
+    "C-02: heavy_q_table đã DEPRECATED trong V3 và kiến trúc hiện tại học bằng heavy_gated_network
+    (deep RL). ... Thay bằng proxy học thật của V3: neural_loss/neural_loss_avg phải xuất hiện sau
+    khi training chạy, và avg_q_predicted phải có giá trị số."
+  grants_code_permission: false
+changes:
+  - id: AMD-01
+    target: 'Governance/QGP/PROFILES/emotional-agent.yaml :: EA-METRIC-SEMANTICS'
+    remove_exact: >
+      Metric MUST phản ánh đúng nguồn: `avg_reward != 0` khi `avg_wall_hit_count > 0`;
+      `debug_q_table_size` phải tăng khi học; cấm ghi metric tổng hợp từ giá trị mặc định
+      hoặc giá trị đã bị rollback.
+    replace_with: >
+      Metric MUST phản ánh đúng nguồn: `avg_reward != 0` khi `avg_wall_hit_count > 0`;
+      proxy học thật của V3 MUST xuất hiện sau khi training chạy — `neural_loss`/`neural_loss_avg`
+      có giá trị hữu hạn và `avg_q_predicted` có giá trị số; cấm ghi metric tổng hợp từ giá trị
+      mặc định hoặc giá trị đã bị rollback.
+    rationale: >
+      `heavy_q_table` DEPRECATED trong V3 (src/core/context.py:102); kiến trúc học hiện tại là
+      `heavy_gated_network` (deep RL). `debug_q_table_size` luôn 0 nên không thể là bằng chứng học.
+    exceptions: >
+      Nếu q_table còn dùng cho legacy social learning, phạm vi phải được nêu tường minh trong SPEC
+      (P10) và test tương ứng; không áp dụng như AC mặc định.
+  - id: AMD-02
+    target: 'Governance/QGP/PROFILES/emotional-agent.yaml :: evidence_policy.behavior_evidence'
+    remove_exact: '"sanity run exit 0 + metrics.jsonl thật (avg_reward, avg_wall_hit_count, debug_q_table_size, neural_loss)"'
+    replace_with: '"sanity run exit 0 + metrics.jsonl thật (avg_reward, avg_wall_hit_count, neural_loss/neural_loss_avg, avg_q_predicted)"'
+  - id: AMD-03
+    target: 'Documents/Incidents/INC-032_EngineEdit_Silent_Rollback.md :: bảng Expected-vs-Actual'
+    remove_exact: '| `debug_q_table_size` | `0` | tăng dần |'
+    replace_with: '| `neural_loss` / `avg_q_predicted` | không xuất hiện / 0 | hữu hạn và có giá trị số sau khi training chạy |'
+  - id: AMD-04
+    target: 'Documents/Incidents/INC-032_EngineEdit_Silent_Rollback.md :: Lessons Learned #1'
+    remove_exact: '(`avg_reward != 0` khi có wall/step penalty, `q_table_size` tăng)'
+    replace_with: '(`avg_reward != 0` khi có wall/step penalty, `neural_loss` hữu hạn, `avg_q_predicted` có giá trị số)'
+effect:
+  effective_from: G1_approval
+  scope_of_effect:
+    - 'G4-SPEC (P10): AC-02/AC-05 dùng neural_loss/avg_q_predicted làm proxy học; không dùng q_table growth.'
+    - 'G5-TEST-DESIGN (P13): test target tương ứng; không codify q_table growth mặc định.'
+    - 'REQ-CORE-2026-001 §1.2: đã khớp văn bản amendment này (không cần revision).'
+  propagation_required:
+    - 'Controlled revision của PROFILE + INC-032 (không in-place): áp AMD-01..AMD-04 và cập nhật hash mới, tham chiếu amendment này.'
+    - 'P10/P13 MUST kiểm rằng invariant hiệu lực là bản amendment, không phải text cũ.'
+  precedence: 'Amendment này thay thế text cũ khi xung đột; amendment mới hơn (ID/decided_at) thắng.'
+verification:
+  - 'Amendment file sha256 được ghi vào GATE-SDD-2026-001-G1.yaml và HANDOFF.yaml.'
+  - 'REQ-CORE-2026-001 §1.2 khớp nội dung thay thế (neural_loss/neural_loss_avg, avg_q_predicted).'
+  - 'P10 SPEC dẫn chiếu AMEND-EA-METRIC-SEMANTICS-2026-001 thay vì q_table growth.'
+signatures:
+  approver: 'Human Architect / Project Owner (Đỗ Huy Hoàng)'
+  approver_id: 'human:do-huy-hoang'
+  approved_at: '2026-12-14T16:36:16+07:00'
+  ai_signed: false
+  ai_role: 'Ghi nhận và soạn bản amendment; không phê duyệt thay Human.'

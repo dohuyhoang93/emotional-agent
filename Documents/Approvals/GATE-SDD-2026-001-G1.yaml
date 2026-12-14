@@ -1,0 +1,248 @@
+schema_version: 2.0.0
+artifact_type: GATE_RECORD
+artifact_id: GATE-SDD-2026-001-G1
+representation:
+  schema: GATE_RECORD_STRUCTURED
+  schema_version: 1.0.0
+  note: >
+    Hồ sơ Gate G1 do P03-G1 chuẩn bị. AI agent chỉ được tạo ở trạng thái pending_human_signature;
+    mọi trường quyết định (decision/approver_id/approved_at) để null cho tới khi Human ký.
+gate:
+  gate_id: G1
+  approval_id: GATE-SDD-2026-001-G1
+  name: Requirement Approval
+  process: P03-G1
+  cycle: SDD-2026-001
+  run_id: RUN-SDD-2026-001-P03-001
+  prepared_at: '2026-12-14T16:16:20+07:00'
+  prepared_by: cmdcode-agent-2011b1ac
+  status: approved
+  decision: approved
+  approved_at: '2026-12-14T17:12:21+07:00'
+  grants_code_permission: false
+  code_permission_note: 'G1 KHÔNG cấp quyền code; chỉ G7/APR cấp quyền P22-IMPLEMENT.'
+artifacts:
+  - id: REQ-CORE-2026-001
+    type: REQUIREMENT
+    path: Documents/Requirements/REQ-CORE-2026-001.md
+    version: 1 (Draft)
+    sha256: 170217b266e009cc09672bd2870ef7e88120df19dcb05c208142894bc900dbf1
+  - id: REVIEW-REQ-CORE-2026-001
+    type: QA_REVIEW_REPORT
+    path: Documents/QA/Reports/REVIEW-REQ-CORE-2026-001.md
+    version: 1
+    sha256: f6606bb165c76b79ca4ab0f2f2443b795c5de48812cad9c5f31658dfcbe2d6c0
+  - id: RUN-SDD-2026-001-P02-001
+    type: RUN_RECORD
+    path: Process/P02-REQ-REVIEW/RUNS/RUN-SDD-2026-001-P02-001.yaml
+    sha256: 3d534d2f4dfb7c284d47d9f6ec692506c14db105347d7463aea6c02e97a06fff
+  - id: RUN-SDD-2026-001-P02-001-STANDARD
+    type: PROCESS_STANDARD_INSTANCE
+    path: Process/P02-REQ-REVIEW/RUNS/RUN-SDD-2026-001-P02-001-STANDARD.yaml
+    sha256: 77a8560e9fe3c8aef180fa455fa9748165b1eeca8b233a76789294ace2c6555d
+    hash_note: 'instantiate_sha256 (hash_scope: instantiate_sha256 → null)'
+  - id: INC-032
+    type: INCIDENT
+    path: Documents/Incidents/INC-032_EngineEdit_Silent_Rollback.md
+    sha256: 83eb22714599464aa298827182886475d096c53be64e9640c8ff3c08bda04690
+gate_outputs:
+  amendments:
+    - id: AMEND-EA-METRIC-SEMANTICS-2026-001
+      path: Documents/Approvals/AMEND-EA-METRIC-SEMANTICS-2026-001.yaml
+      sha256: b67e5173266e4252027483274a1ac01f244c634c76bf55dd28e9fead4ae96ec3
+      decision: C-02
+      status: approved_by_human
+qa:
+  process: P02-REQ-REVIEW
+  report_id: REVIEW-REQ-CORE-2026-001
+  report_path: Documents/QA/Reports/REVIEW-REQ-CORE-2026-001.md
+  report_sha256: f6606bb165c76b79ca4ab0f2f2443b795c5de48812cad9c5f31658dfcbe2d6c0
+  run_id: RUN-SDD-2026-001-P02-001
+  reviewer_id: cmdcode-agent-ecc0ee10
+  reviewer_session_id: ecc0ee10-31b0-4a64-a5c8-ce45bb7fb996
+  source_executor_id: cmdcode-agent-54d9a6b5
+  independence: verified
+  verdict: PASS_WITH_CONDITIONS
+  severity:
+    blocker: 0
+    high: 0
+    medium: 2
+    low: 2
+  conditions_count: 4
+dimensions:
+  D01_identity:
+    requirement: mandatory
+    result: PASS_WITH_CONDITION
+    condition: C-01
+    evidence: 'P02 §3 E6 + §6 F-01: metrics record thiếu experiment_id; 65/65 dòng chỉ có {episode,timestamp,metrics}.'
+  D02_data_lifecycle:
+    requirement: mandatory
+    result: PASS
+    evidence: 'REQ §7.2; F-01/FR-05 ghi nhận defect 65 dòng / 60 unique; append-only, không hard-delete.'
+  D04_write_rights:
+    requirement: mandatory
+    result: PASS
+    evidence: 'REQ §9.1 EA-POP-WRITE; E11 (_apply setattr) đưa vào Q4 để ADR quyết phạm vi.'
+  D10_privacy_retention:
+    requirement: mandatory
+    result: PASS
+    evidence: 'NFR-01 (không log secret) + D02-4 (không hard-delete dữ liệu đã công bố); mức light T2.'
+  D12_test_integrity:
+    requirement: mandatory
+    result: PASS
+    evidence: 'FR-06 fail-before/pass-after; AC-05/07/08; NFR-06 --retries=0, không mock ranh giới IT.'
+  D14_auditability:
+    requirement: mandatory
+    result: PASS
+    evidence: 'REQ §11 truy vết input→REQ; QA report + hash; trace xuống P22/P23/P25.'
+baseline:
+  requirement:
+    id: REQ-CORE-2026-001
+    version: 1
+    sha256: 170217b266e009cc09672bd2870ef7e88120df19dcb05c208142894bc900dbf1
+  current_status: Approved_baseline
+  lock_status: locked
+  locked_at: '2026-12-14T17:12:21+07:00'
+  locked_sha256: 170217b266e009cc09672bd2870ef7e88120df19dcb05c208142894bc900dbf1
+  lock_rule: 'Sau khi Human ký approved: REQ trở thành baseline bất biến; mọi thay đổi phải tạo revision mới (không sửa tại chỗ).'
+conditions:
+  - id: C-01
+    finding: F-01
+    dimension: D01
+    severity: MEDIUM
+    owner: Human Architect / Project Owner
+    close_before: G1_signature
+    deadline: 'Trước khi ký G1 (cùng phiên ký G1)'
+    requirement: 'Chốt định nghĩa experiment_id cho metrics record: (a) coi experiment_id là container thư mục kết quả, hoặc (b) yêu cầu thêm trường experiment_id vào record + writer; đồng bộ REQ §7.1/FR-05/AC-03.'
+    verification: 'Quyết định G1 ghi nhận thêm trường `experiment_id`; P10 SPEC formalize schema; P16/P22 writer persist; test P13/P22 kiểm record có trường này.'
+    rationale: 'Schema record hiện không mang experiment_id nên định danh (experiment_id, episode_index) chưa được bảo đảm ở mức record.'
+    risk_if_unresolved: 'Dedupe chéo-run và traceability ở mức record dựa vào suy diễn đường dẫn; D01 không đạt.'
+    risk_acceptance:
+      required: true
+      status: accepted_by_human
+      accepted_by: 'Human Architect / Project Owner (Đỗ Huy Hoàng)'
+      accepted_at: '2026-12-14T16:36:16+07:00'
+    status: closed_at_g1
+    closed_at: '2026-12-14T16:36:16+07:00'
+    closed_by: 'Human Architect / Project Owner'
+    decision: add_experiment_id_field
+    resolution: >
+      Metrics record MUST mang trường `experiment_id`; writer (P16/P22) MUST persist trường này
+      cùng `episode`. Không sửa REQ tại G1 (P03 read-only); REQ FR-05/AC-03 đã định danh
+      `(experiment_id, episode_index)` nên không mâu thuẫn. P10-SPEC MUST formalize field trong schema.
+    residual_action: 'P10-SPEC: thêm `experiment_id` vào schema metrics record; P13/P22 có test/kiểm chứng tương ứng.'
+  - id: C-02
+    finding: F-02
+    dimension: D01
+    severity: MEDIUM
+    owner: Human Architect / Project Owner
+    close_before: G1_signature
+    deadline: 'Trước khi ký G1 (cùng phiên ký G1)'
+    requirement: 'Ban hành amendment chính thức cho EA-METRIC-SEMANTICS (profile) + INC-032: thay q-table-growth/debug_q_table_size bằng neural_loss/avg_q_predicted hiện diện; không sửa tại chỗ baseline đã duyệt — tạo revision + hash mới.'
+    verification: 'Profile/INC revision có hash mới; REQ §1.2 khớp văn bản amendment.'
+    rationale: 'heavy_q_table DEPRECATED trong V3; invariant cũ sẽ khiến G4/G5 codify assertion sai.'
+    risk_if_unresolved: 'Test design kế thừa assertion lỗi thời (gaming ngược) tại D12.'
+    risk_acceptance:
+      required: true
+      status: accepted_by_human
+      accepted_by: 'Human Architect / Project Owner (Đỗ Huy Hoàng)'
+      accepted_at: '2026-12-14T16:36:16+07:00'
+    status: closed_at_g1
+    closed_at: '2026-12-14T16:36:16+07:00'
+    closed_by: 'Human Architect / Project Owner'
+    decision: amend_ea_metric_semantics
+    amendment_id: AMEND-EA-METRIC-SEMANTICS-2026-001
+    amendment_sha256: b67e5173266e4252027483274a1ac01f244c634c76bf55dd28e9fead4ae96ec3
+    resolution: >
+      q-table-growth bị supersede; proxy học thật của V3 là `neural_loss`/`neural_loss_avg` hữu hạn
+      và `avg_q_predicted` có giá trị số. Không đưa q_table_size tăng vào AC.
+    residual_action: 'Controlled revision của PROFILE + INC-032 theo AMD-01..AMD-04 (không in-place), hash mới tham chiếu amendment.'
+  - id: C-03
+    finding: F-03
+    dimension: D11
+    severity: LOW
+    owner: P10-SPEC / P01 revision
+    close_before: P10_SPEC
+    deadline: 'Trước P10-SPEC'
+    requirement: 'Thống nhất ngữ nghĩa FR-03 vs AC-02 (dấu của avg_reward): AC assert thêm dấu hoặc FR hạ thành "!= 0 và không lấy giá trị mặc định/đã rollback".'
+    verification: 'SPEC/Test Design phản ánh một cách hiểu duy nhất.'
+    rationale: 'FR-03 yêu cầu ngược dấu penalty có thể quá chặt với intrinsic reward dương.'
+    risk_if_unresolved: 'AC mơ hồ ở G4/G5.'
+    risk_acceptance:
+      required: false
+      status: not_required_at_g1
+      accepted_by: null
+      accepted_at: null
+    status: acknowledged
+    acknowledged_at: '2026-12-14T16:36:16+07:00'
+    human_response: 'OK'
+    resolution_direction: >
+      Chốt wording tại P10-SPEC: AC-02 assert `avg_reward != 0` và không lấy giá trị mặc định/đã
+      rollback; ràng buộc "ngược dấu" của FR-03 được xem xét theo dấu intrinsic reward, không áp
+      tuyệt đối. Không phải điều kiện chặn G1.
+  - id: C-04
+    finding: F-04
+    dimension: D14
+    severity: LOW
+    owner: P22-IMPLEMENT + Human
+    close_before: P22_IMPLEMENT
+    deadline: 'Trước P22-IMPLEMENT'
+    requirement: 'Chốt cách tạo Candidate SHA sạch (hiện HEAD 583edf5 + working tree dirty) để P23/P25 verify đúng SHA.'
+    verification: 'Candidate SHA sạch + diff scope đối chiếu APR tại P22/P24.'
+    rationale: 'Working tree dirty làm bằng chứng verify không tái lập trên một SHA duy nhất.'
+    risk_if_unresolved: 'G8/G9 không xác minh được trên đúng SHA.'
+    risk_acceptance:
+      required: false
+      status: not_required_at_g1
+      accepted_by: null
+      accepted_at: null
+approval:
+  designated_approver: 'Human Architect / Project Owner (Đỗ Huy Hoàng)'
+  approver_id: 'human:do-huy-hoang'
+  approved_at: '2026-12-14T17:12:21+07:00'
+  decision: approved
+  signature_reference: 'Xác nhận tường minh của Human trong phiên P03-G1: "Tôi xác nhận approve G1" (2026-12-14T17:12:21+07:00).'
+  approval_method: human_explicit_in_session
+  recorded_by: cmdcode-agent-2011b1ac
+  conditions_closed: [C-01, C-02]
+  decisions_recorded_at: '2026-12-14T16:36:16+07:00'
+  override: null
+  grants_code_permission: false
+  statement: >
+    AI agent không tự ký duyệt. Quyết định `approved` được ghi nhận từ xác nhận tường minh của
+    Human Architect trong phiên này; bằng chứng lưu ở run record r3. G1 không cấp quyền code.
+  next_steps:
+    - 'P04-ADR ready với REQ-CORE-2026-001 là baseline bất biến (sha256 170217b2…).'
+    - 'C-03: chốt wording FR-03/AC-02 tại P10-SPEC (đã acknowledged).'
+    - 'C-04: Candidate SHA sạch trước P22-IMPLEMENT.'
+  pending:
+    - 'C-03: chốt wording FR-03/AC-02 tại P10-SPEC (đã acknowledged).'
+    - 'C-04: Candidate SHA sạch trước P22-IMPLEMENT.'
+checks:
+  P03-P1-01_schema_complete:
+    result: PASS
+    detail: 'artifacts[].sha256, qa.report_id/verdict/reviewer_id, approver_id, approved_at đều đã điền (Human approve).'
+  P03-P1-02_conditions_documented:
+    result: PASS
+    detail: 'C-01..C-04 có owner, deadline, rationale, verification, risk acceptance; override: none.'
+  P03-P2-01_no_self_approval:
+    result: PASS
+    detail: 'Quyết định approved đến từ xác nhận tường minh của Human ("Tôi xác nhận approve G1"); AI chỉ ghi nhận + tính hash, không tự ký.'
+  P03-P3-01_no_self_approval_invariant:
+    result: PASS
+    detail: 'approver_id là Human; PROJECT_STATE.approval (APR G7) vẫn pending — G1 không cấp quyền code.'
+  P03-P3-02_independent_qa_and_hash:
+    result: PASS
+    detail: 'P02 độc lập (actor/session khác P01); REQ sha 170217b2… và REVIEW sha f6606bb1… khớp HANDOFF, không đổi sau review (P03 stop condition).'
+  P03-P4-01_within_authority:
+    result: PASS
+    detail: 'AI chỉ ghi nhận quyết định của Human và khóa baseline; 0 hành động vượt quyền.'
+handoff:
+  next_process_id: P04-ADR
+  blocked_until: null
+  baseline_locked: true
+  required_input_for_next_process:
+    - 'REQ-CORE-2026-001.md (baseline + SHA256)'
+    - 'GATE-SDD-2026-001-G1.yaml (status: approved, có approver_id/approved_at)'
+  restrictions: 'REQ đã baseline bất biến; P04-ADR không được tự thay đổi scope/AC đã ký ở G1.'
+  open_conditions_carried_forward: [C-03, C-04]

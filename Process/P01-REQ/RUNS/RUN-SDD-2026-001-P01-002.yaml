@@ -1,0 +1,177 @@
+schema_version: 2.0.0
+artifact_type: RUN_RECORD
+artifact_id: RUN-SDD-2026-001-P01-002
+representation:
+  schema: RUN_RECORD_STRUCTURED
+  schema_version: 1.0.0
+run:
+  run_id: RUN-SDD-2026-001-P01-002
+  cycle: SDD-2026-001
+  process: P01-REQ
+  sequence: '002'
+  executor: CommandCode CLI coding agent
+  actor_id: cmdcode-agent-54d9a6b5
+  session_id: 54d9a6b5-b19a-4adc-be81-addfae59922a
+  session_scope_note: >
+    session_id là phiên command-code hiện tại; run-scoped identity ghi kèm để R4/P02 có thể
+    đối chiếu tác nhân độc lập.
+  started_at: '2026-12-14T15:24:11+07:00'
+  status: completed_pending_review
+  mode: executor
+r0_open_run:
+  opened_at: '2026-12-14T15:24:11+07:00'
+  business_activity_executed: false
+  note: Chỉ ghi nhận danh tính/timestamp; chưa đọc bằng chứng nghiệp vụ cho run này.
+r1_input_binding:
+  status: verified
+  verified_at: '2026-12-14T15:24:34+07:00'
+  missing: []
+  rules_checked:
+    - Tồn tại file trên đĩa
+    - SHA256 tính lại tại thời điểm verify
+    - Version/status đọc từ chính artifact
+  inputs:
+    - id: PROPOSAL-HUMAN-2026-12-14
+      source: Human Architect (phiên hiện tại)
+      path: null
+      version: null
+      sha256: null
+      gate: none
+      condition: 'Khởi tạo chu kỳ; nội dung: "bắt đầu P01 đi" + PROJECT_STATE.cycle.pilot_note (vá INC-032).'
+    - id: AGENTS.md
+      source: Governance (hiến pháp policy)
+      path: AGENTS.md
+      version: 3.1.1
+      sha256: c42316aedfaf3c966e72a702d5e218f52d1890442d74abb9e222dca1b8afbc84
+      gate: SDD-PORT-2026-001 (approved)
+    - id: PROJECT_STATE
+      source: Governance / State
+      path: PROJECT_STATE.yaml
+      version: v2.1.0
+      sha256: d2b2f55a6b589eb95b07e7eb3e9d5622a8cb7033851b912b504044d0bdc854e3
+      gate: none
+    - id: HANDOFF
+      source: Governance / State
+      path: HANDOFF.yaml
+      version: v2.1.0
+      sha256: 516cbba334d5867abb88842ad38769c37131ab212564f5d796ca517ddaab3930
+      gate: none
+    - id: QGP_PROFILE
+      source: Governance / QGP
+      path: Governance/QGP/PROFILES/emotional-agent.yaml
+      version: 0.1.0
+      sha256: 940528b0fb7e297c033b151b5516edd98a9871d3dd172e09f4d423eec74d01f5
+      gate: SDD-PORT-2026-001 (approved)
+    - id: DOMAIN_PACK
+      source: Governance / QGP
+      path: Governance/QGP/DOMAIN_PACKS/snn-rl-research.md
+      version: 0.1.0
+      sha256: b620ddde85733456a2b1b72374b4ccc2f33e9c9f9eef66c98f1ef73403e9d8ca
+      gate: SDD-PORT-2026-001 (approved)
+    - id: INPUT_DEPENDENCY_MATRIX
+      source: Governance / QGP
+      path: Governance/QGP/INPUT_DEPENDENCY_MATRIX.yaml
+      version: 0.1.0
+      sha256: 8358d09c6b0dcf6b8bc8d1a3d688b57da4af2e3a740d88f8756fb78d005fc309
+      gate: SDD-PORT-2026-001 (approved)
+    - id: QA_GATE_PROTOCOL
+      source: Governance / QGP
+      path: Governance/QGP/QA_GATE_PROTOCOL.md
+      version: 0.3.1
+      sha256: 6032a8cbf1d1cf67879b9c4c6a9d38903a6362dd56fcda1e2204df0b2da7db12
+      gate: SDD-PORT-2026-001 (approved)
+    - id: SDD_PORT_APPROVAL
+      source: Governance / Approvals
+      path: Documents/Approvals/SDD-PORT-2026-001.yaml
+      version: SDD-PORT-2026-001
+      sha256: 0bd5bdf319eedb67bede7fab37491b0595e42a0d03fc52c4a9b1aa5c912b4152
+      gate: approved (governance_port; không cấp quyền code)
+    - id: INC-032
+      source: Human Architect / Incident
+      path: Documents/Incidents/INC-032_EngineEdit_Silent_Rollback.md
+      version: INC-032 (status open, severity critical)
+      sha256: 83eb22714599464aa298827182886475d096c53be64e9640c8ff3c08bda04690
+      gate: none (source incident)
+    - id: PROCESS_STANDARD_P01
+      source: Process
+      path: Process/P01-REQ/PROCESS_STANDARD.yaml
+      version: 1.0.0
+      sha256: dff86390385a5dd2f9098f91fb7dada5134d0500519d8636fb52e19c96ba45ec
+      gate: SDD-PORT-2026-001 (approved)
+    - id: CONTEXT_SCHEMA_BASELINE
+      source: Baseline reference
+      path: specs/context_schema.yaml
+      version: file (D05 invariant reference)
+      sha256: 3d9e0476466594b43b5d14b9835d2e6f8216f316c18450f00dae07289c1cff10
+      gate: none (read-only reference)
+    - id: CROSS_REPO_ENGINE
+      source: Cross-repo (../theus)
+      path: ../theus/theus/engine.py
+      version: 'HEAD acbb7257a0e1a1acf8a46ef24d653292063870e3 (working tree modified)'
+      sha256: 3bbdb435b4023f8a8afa66f6ce8d4e858b00b55da5e039195c729e0e42d0c36b
+      gate: not_required_at_P01 (sẽ bắt buộc từ P16/P22; APR G7 phải liệt kê path)
+  verdict: PASS (đủ input theo §13.1; không có Gate trước P01)
+r2_instantiate:
+  status: frozen
+  instantiated_at: '2026-12-14T15:26:08+07:00'
+  standard_ref: Process/P01-REQ/RUNS/RUN-SDD-2026-001-P01-002-STANDARD.yaml
+  standard_version: 1.0.0+run.002
+  base_standard_version: 1.0.0
+  instantiate_sha256: d25855386e3766d84273f553e1aaf9b9608b68dea95700b1446e5071048236cf
+  hash_scope: 'Giá trị trường instantiate_sha256 thay bằng null, giữ thụt lề; xem field hash_scope trong file standard.'
+  hash_verified: true
+  diff: none
+  feedback_active: false
+  ocap_active: false
+  note: >
+    Instantiate hoàn tất TRƯỚC hoạt động nghiệp vụ đầu tiên của run 002. PROJECT_STATE/HANDOFF
+    sẽ đổi hash do chính run này cập nhật trạng thái — R4 không được coi đó là input drift.
+r3_execution:
+  started_after_instantiate: true
+  started_at: '2026-12-14T15:26:30+07:00'
+  activities:
+    - step: 1
+      title: Load context + ghi in_progress
+      at: '2026-12-14T15:26:30+07:00'
+      detail: 'PROJECT_STATE.cycle.status=in_progress, current_run_id=RUN-SDD-2026-001-P01-002, process_status=in_progress.'
+    - step: 2
+      title: Thu thập bằng chứng hiện trạng
+      at: '2026-12-14T15:26:36+07:00'
+      detail: 12 bằng chứng E1–E12; bundle scratchpad sha256=9b78d2069e6002518a8d80c2941a5b2be121c40a8225d9d20086bda3c3c59cb8.
+      sources:
+        - ../theus/theus/engine.py
+        - src/agents/rl_agent.py
+        - src/processes/rl_processes.py
+        - src/orchestrator/processes/p_aggregate_results.py
+        - src/orchestrator/processes/p_log_metrics.py
+        - src/orchestrator/processes/p_enrich_metrics.py
+        - src/core/context.py
+        - results/Optimization_Sanity_Check/metrics.jsonl
+    - step: 3
+      title: Soạn REQ
+      at: '2026-12-14T15:27:30+07:00'
+      artifact: Documents/Requirements/REQ-CORE-2026-001.md
+    - step: 4
+      title: Tính SHA256 + ghi Run record
+      at: '2026-12-14T15:27:55+07:00'
+      detail: 'REQ sha256=170217b266e009cc09672bd2870ef7e88120df19dcb05c208142894bc900dbf1'
+    - step: 5
+      title: Chuyển review_pending + handoff P02
+      at: '2026-12-14T15:28:20+07:00'
+  output_artifacts:
+    - id: REQ-CORE-2026-001
+      path: Documents/Requirements/REQ-CORE-2026-001.md
+      status: Draft
+      sha256: 170217b266e009cc09672bd2870ef7e88120df19dcb05c208142894bc900dbf1
+    - id: RUN-P01-002-STANDARD
+      path: Process/P01-REQ/RUNS/RUN-SDD-2026-001-P01-002-STANDARD.yaml
+      sha256: d25855386e3766d84273f553e1aaf9b9608b68dea95700b1446e5071048236cf
+  status: completed_pending_review
+  verdict: null
+r4_independent_review:
+  reviewer_actor_id: null
+  reviewer_session_id: null
+  verdict: null
+  reviewed_at: null
+  required_next: P02-REQ-REVIEW (độc lập, read-only, khác executor)
+

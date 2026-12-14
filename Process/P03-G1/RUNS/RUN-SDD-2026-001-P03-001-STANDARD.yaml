@@ -1,0 +1,134 @@
+schema_version: 2.0.0
+artifact_type: PROCESS_STANDARD_INSTANCE
+artifact_id: RUN-SDD-2026-001-P03-001-STANDARD
+representation:
+  schema: PROCESS_STANDARD_INSTANCE_STRUCTURED
+  schema_version: 1.0.0
+  note: Bản instantiate (hoạt động 0) cho run Gate G1; đóng băng trước hoạt động nghiệp vụ đầu tiên (soạn hồ sơ Gate).
+instantiation:
+  run_id: RUN-SDD-2026-001-P03-001
+  cycle: SDD-2026-001
+  process: P03-G1
+  activity: 0
+  instantiated_at: '2026-12-14T16:16:20+07:00'
+  instantiated_by: cmdcode-agent-2011b1ac
+  frozen: true
+  standard_version: 1.0.0+run.001
+  base_standard_version: 1.0.0
+  hash_scope: 'SHA256 trên toàn bộ file sau khi thay giá trị trường instantiate_sha256 bằng null, giữ nguyên thụt lề: regex ^(\s*)instantiate_sha256:.*$ → \1instantiate_sha256: null.'
+  instantiate_sha256: 4f6c1056bb2e1304ae7b0df0b99556359bf3d58e0f9e3c5a53cc94d870250ef2
+derived_from:
+  source_standard:
+    path: Process/P03-G1/PROCESS_STANDARD.yaml
+    version: 1.0.0
+    sha256: 60314c3b76d608841476b4d14d1277ea5a2e332b91383428403006d99fd2f323
+  supreme_role:
+    - path: AGENTS.md
+      version: 3.1.1
+      sha256: c42316aedfaf3c966e72a702d5e218f52d1890442d74abb9e222dca1b8afbc84
+    - path: Governance/QGP/PROFILES/emotional-agent.yaml
+      version: 0.1.0
+      sha256: 940528b0fb7e297c033b151b5516edd98a9871d3dd172e09f4d423eec74d01f5
+    - path: Governance/QGP/DOMAIN_PACKS/snn-rl-research.md
+      version: 0.1.0
+      sha256: b620ddde85733456a2b1b72374b4ccc2f33e9c9f9eef66c98f1ef73403e9d8ca
+    - path: Governance/QGP/INPUT_DEPENDENCY_MATRIX.yaml
+      version: 0.1.0
+      sha256: 8358d09c6b0dcf6b8bc8d1a3d688b57da4af2e3a740d88f8756fb78d005fc309
+    - path: Governance/QGP/QA_GATE_PROTOCOL.md
+      version: 0.3.1
+      sha256: 6032a8cbf1d1cf67879b9c4c6a9d38903a6362dd56fcda1e2204df0b2da7db12
+    - path: Governance/QGP/GATE_MATRIX.yaml
+      version: 0.1.0
+      sha256: 10b13840ea3c0ce0183e8fd527d36d964216edf840a6b2c11dfd0603ca4d01f5
+      note: G1 mandatory D01/D02/D04/D10/D12/D14.
+    - path: Documents/Approvals/SDD-PORT-2026-001.yaml
+      version: SDD-PORT-2026-001
+      sha256: 0bd5bdf319eedb67bede7fab37491b0595e42a0d03fc52c4a9b1aa5c912b4152
+  upstream_gate_outputs:
+    items:
+      - source: P01-REQ
+        artifact: REQ-CORE-2026-001.md
+        status: Draft
+        sha256: 170217b266e009cc09672bd2870ef7e88120df19dcb05c208142894bc900dbf1
+        gate: null
+      - source: P01-REQ
+        artifact: RUN-SDD-2026-001-P01-002.yaml
+        status: completed_reviewed
+        sha256: 72f29ee69717098c7f6338ba8ef7430df7fa6f9a3875e63cfa88575a818f5ef5
+        gate: null
+      - source: P01-REQ
+        artifact: RUN-SDD-2026-001-P01-002-STANDARD.yaml
+        status: frozen
+        sha256: d25855386e3766d84273f553e1aaf9b9608b68dea95700b1446e5071048236cf
+        gate: null
+      - source: P02-REQ-REVIEW
+        artifact: REVIEW-REQ-CORE-2026-001.md
+        status: PASS_WITH_CONDITIONS (0 BLOCKER / 0 HIGH)
+        sha256: f6606bb165c76b79ca4ab0f2f2443b795c5de48812cad9c5f31658dfcbe2d6c0
+        gate: none (G1 là gate của run này, chưa ký)
+      - source: P02-REQ-REVIEW
+        artifact: RUN-SDD-2026-001-P02-001.yaml
+        status: completed
+        sha256: 3d534d2f4dfb7c284d47d9f6ec692506c14db105347d7463aea6c02e97a06fff
+        gate: none
+      - source: P02-REQ-REVIEW
+        artifact: RUN-SDD-2026-001-P02-001-STANDARD.yaml
+        status: frozen
+        sha256: 77a8560e9fe3c8aef180fa455fa9748165b1eeca8b233a76789294ace2c6555d
+        hash_note: instantiate_sha256
+        gate: none
+      - source: Human Architect / Incident
+        artifact: INC-032_EngineEdit_Silent_Rollback.md
+        status: open (critical)
+        sha256: 83eb22714599464aa298827182886475d096c53be64e9640c8ff3c08bda04690
+        gate: none
+    reason: >
+      P03-G1 có gate_required=null theo INPUT_DEPENDENCY_MATRIX; input hợp lệ khi P02 completed với
+      PASS/PASS_WITH_CONDITIONS. G1 chưa được ký nên chưa có output Gate upstream.
+  feedback:
+    active: false
+    id: null
+  ocap:
+    active: false
+    id: null
+diff:
+  against: Process/P03-G1/PROCESS_STANDARD.yaml @ 1.0.0
+  changes: []
+  note: >
+    Không có FEEDBACK/OCAP active; nội dung miền không đổi. Đây là instantiate đầu tiên của P03
+    trong SDD-2026-001, không phải revision của standard nguồn. GATE_MATRIX bổ sung như nguồn
+    tham chiếu bắt buộc cho G1 (D01/D02/D04/D10/D12/D14).
+locked_parameters:
+  coverage: 100%
+  P1:
+    locked: true
+    item_ids: [P03-P1-01, P03-P1-02]
+  P2:
+    locked: true
+    item_ids: [P03-P2-01]
+  P3:
+    locked: true
+    item_ids: [P03-P3-01, P03-P3-02]
+  P4:
+    locked: true
+    item_ids: [P03-P4-01]
+  severity_adjustments: none
+  reduction: none
+review:
+  r4_required: true
+  r4_mode: self_confirm_gate_run_pending_human
+  r4_status: self_confirmed_pending_gate_signature
+  self_confirmation_rule: >
+    P03-G1 là Gate run do AI chuẩn bị hồ sơ và Human ký. Executor tự xác nhận bản standard của
+    chính run khi đã khóa 100% P1–P4 từ PROCESS_STANDARD.yaml gốc, không cắt giảm/hạ severity, và
+    đối soát đủ input/FEEDBACK/OCAP. Việc xác nhận này KHÔNG phải phê duyệt Gate: chỉ chữ ký
+    Human trên GATE-SDD-2026-001-G1.yaml mới có hiệu lực.
+  reviewer_actor_id: cmdcode-agent-2011b1ac
+  reviewer_session_id: 2011b1ac-7918-46f7-8f02-2014eb43b87a
+  note: >
+    Không có FEEDBACK/OCAP active. Input binding khớp HANDOFF. R4 chỉ xác nhận instantiate,
+    không chuyển gate sang approved.
+inputs_ref:
+  run_file: Process/P03-G1/RUNS/RUN-SDD-2026-001-P03-001.yaml
+  section: r1_input_binding

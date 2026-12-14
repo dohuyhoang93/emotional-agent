@@ -1,0 +1,108 @@
+schema_version: 2.0.0
+artifact_type: PROCESS_STANDARD_INSTANCE
+artifact_id: RUN-SDD-2026-001-P02-001-STANDARD
+representation:
+  schema: PROCESS_STANDARD_INSTANCE_STRUCTURED
+  schema_version: 1.0.0
+  note: Bản instantiate (hoạt động 0) cho run review; đóng băng trước hoạt động nghiệp vụ đầu tiên (authoring verdict).
+instantiation:
+  run_id: RUN-SDD-2026-001-P02-001
+  cycle: SDD-2026-001
+  process: P02-REQ-REVIEW
+  activity: 0
+  instantiated_at: '2026-12-14T16:07:10+07:00'
+  instantiated_by: cmdcode-agent-ecc0ee10
+  frozen: true
+  standard_version: 1.0.0+run.001
+  base_standard_version: 1.0.0
+  hash_scope: 'SHA256 trên toàn bộ file sau khi thay giá trị trường instantiate_sha256 bằng null, giữ nguyên thụt lề: regex ^(\s*)instantiate_sha256:.*$ → \1instantiate_sha256: null.'
+  instantiate_sha256: 77a8560e9fe3c8aef180fa455fa9748165b1eeca8b233a76789294ace2c6555d
+derived_from:
+  source_standard:
+    path: Process/P02-REQ-REVIEW/PROCESS_STANDARD.yaml
+    version: 1.0.0
+    sha256: 1530d2f00f8d261ee5752446220f3cd5dd0d82ca033e2278e3210320dbd29832
+  supreme_role:
+    - path: AGENTS.md
+      version: 3.1.1
+      sha256: c42316aedfaf3c966e72a702d5e218f52d1890442d74abb9e222dca1b8afbc84
+    - path: Governance/QGP/PROFILES/emotional-agent.yaml
+      version: 0.1.0
+      sha256: 940528b0fb7e297c033b151b5516edd98a9871d3dd172e09f4d423eec74d01f5
+    - path: Governance/QGP/DOMAIN_PACKS/snn-rl-research.md
+      version: 0.1.0
+      sha256: b620ddde85733456a2b1b72374b4ccc2f33e9c9f9eef66c98f1ef73403e9d8ca
+    - path: Governance/QGP/INPUT_DEPENDENCY_MATRIX.yaml
+      version: 0.1.0
+      sha256: 8358d09c6b0dcf6b8bc8d1a3d688b57da4af2e3a740d88f8756fb78d005fc309
+    - path: Governance/QGP/QA_GATE_PROTOCOL.md
+      version: 0.3.1
+      sha256: 6032a8cbf1d1cf67879b9c4c6a9d38903a6362dd56fcda1e2204df0b2da7db12
+    - path: Documents/Approvals/SDD-PORT-2026-001.yaml
+      version: SDD-PORT-2026-001
+      sha256: 0bd5bdf319eedb67bede7fab37491b0595e42a0d03fc52c4a9b1aa5c912b4152
+  upstream_gate_outputs:
+    items:
+      - source: P01-REQ
+        artifact: REQ-CORE-2026-001.md
+        status: Draft (review_pending)
+        sha256: 170217b266e009cc09672bd2870ef7e88120df19dcb05c208142894bc900dbf1
+        gate: null
+      - source: P01-REQ
+        artifact: RUN-SDD-2026-001-P01-002.yaml
+        status: completed_pending_review
+        sha256: 72f29ee69717098c7f6338ba8ef7430df7fa6f9a3875e63cfa88575a818f5ef5
+        gate: null
+      - source: P01-REQ
+        artifact: RUN-SDD-2026-001-P01-002-STANDARD.yaml
+        status: frozen
+        sha256: d25855386e3766d84273f553e1aaf9b9608b68dea95700b1446e5071048236cf
+        gate: null
+    reason: >
+      P02-REQ-REVIEW có gate_required=null theo INPUT_DEPENDENCY_MATRIX; P01 là process khởi tạo
+      chu kỳ chưa có Gate G1. Input hợp lệ khi P01 ở review_pending; SHA256 đã đối chiếu HANDOFF.
+  feedback:
+    active: false
+    id: null
+  ocap:
+    active: false
+    id: null
+diff:
+  against: Process/P02-REQ-REVIEW/PROCESS_STANDARD.yaml @ 1.0.0
+  changes: []
+  note: >
+    Không có FEEDBACK/OCAP active; không có Gate upstream phải phản ánh; nội dung miền không đổi.
+    Đây là instantiate đầu tiên của P02 trong SDD-2026-001, không phải revision của standard nguồn.
+locked_parameters:
+  coverage: 100%
+  P1:
+    locked: true
+    item_ids: [P02-P1-01, P02-P1-02, P02-P1-03]
+  P2:
+    locked: true
+    item_ids: [P02-P2-01]
+  P3:
+    locked: true
+    item_ids: [P02-P3-01, P02-P3-02]
+  P4:
+    locked: true
+    item_ids: [P02-P4-01]
+  severity_adjustments: none
+  reduction: none
+review:
+  r4_required: true
+  r4_mode: self_confirm_review_run
+  r4_status: self_confirmed
+  self_confirmation_rule: >
+    Theo PROJECT_STATE.process_standard_policy.r4_policy (review_runs) + AGENTS.md §2 + QGP §18.2:
+    reviewer (executor của chính Review run) tự xác nhận bản standard khi đã khóa 100% P1–P4 từ
+    PROCESS_STANDARD.yaml gốc, không cắt giảm/hạ severity, và đối soát đủ input + FEEDBACK + OCAP.
+  reviewer_actor_id: cmdcode-agent-ecc0ee10
+  reviewer_session_id: ecc0ee10-31b0-4a64-a5c8-ce45bb7fb996
+  note: >
+    Executor P01 (cmdcode-agent-54d9a6b5 / 54d9a6b5-…) KHÔNG tham gia run P02 này; reviewer dùng
+    actor_id/session_id độc lập. R4 self-confirm chỉ áp cho standard của chính review run, không
+    miễn trừ điều kiện độc lập với executor nguồn.
+inputs_ref:
+  run_file: Process/P02-REQ-REVIEW/RUNS/RUN-SDD-2026-001-P02-001.yaml
+  section: r1_input_binding

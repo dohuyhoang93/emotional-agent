@@ -11,23 +11,35 @@ metadata:
   project: EMOTIONAL-AGENT
   guide_version: 3.1.1
   qgp_profile: Governance/QGP/PROFILES/emotional-agent.yaml
-  updated_at: '2026-12-13T01:30:00+07:00'
+  updated_at: '2026-12-14T17:12:21+07:00'
   supersedes: null
   history_archive: "git log -- HANDOFF.yaml"
 
 current_state:
   version: v2.1.0
-  date: '2026-12-13'
-  last_agent: "DeepSeek V4.1 Flash Free (SDD v3.1.1 port + INC authoring)"
-  session_goal: "Port full 26 process / 9 gate SDD v3.1.1 vào repo, không mang lịch sử THEMA"
+  date: '2026-12-14'
+  last_agent: "CommandCode CLI agent (SDD-2026-001 / P03-G1 gate approval recorded)"
+  session_goal: "P03-G1: ghi nhận Human approve G1, khóa baseline REQ, handoff P04-ADR"
   status: >-
     BLOCKED về mặt nghiên cứu — INC-032 (critical) xác nhận `engine.edit()` rollback mọi write.
     Sanity check chạy exit 0 nhưng dữ liệu học là giả (avg_reward=0.0), KHÔNG dùng để đánh giá.
+    SDD: G1 đã được Human ký (REQ-CORE-2026-001 thành baseline bất biến); P03-G1 completed;
+    P04-ADR ready. Chưa có quyền code — chờ G7/APR.
   sdd_cycle:
     id: SDD-2026-001
-    status: not_started
-    current_process: P01-REQ
-    process_status: not_started
+    status: in_progress
+    current_process: P03-G1
+    process_status: completed
+    run_id: RUN-SDD-2026-001-P03-001
+    verdict: approved
+    next_process: P04-ADR
+    next_process_blocked_until: null
+    report: Documents/QA/Reports/REVIEW-REQ-CORE-2026-001.md
+    gate_record: Documents/Approvals/GATE-SDD-2026-001-G1.yaml
+    gate_status: approved
+    conditions_closed_at_g1: [C-01, C-02]
+    open_conditions: [C-03, C-04]
+    amendment: AMEND-EA-METRIC-SEMANTICS-2026-001
   ocap: clear
   feedback: clear
 
@@ -55,11 +67,13 @@ sdd_port:
 priorities:
   - id: P0
     title: "Vá INC-032 (chặn toàn bộ nghiên cứu)"
-    state: open
+    state: in_progress
     items:
+      - "ĐÃ LÀM (2026-12-14): soạn `REQ-CORE-2026-001.md` (Draft) + `RUN-SDD-2026-001-P01-002`; `P02-REQ-REVIEW` đã `PASS_WITH_CONDITIONS` (`REVIEW-REQ-CORE-2026-001.md`). Còn `C-01`/`C-02` cho Human xử lý tại G1. Chưa có quyền code."
+      - "ĐÃ LÀM (2026-12-14): `P03-G1` hoàn tất — Human approve G1 (approver_id `human:do-huy-hoang`); `GATE-SDD-2026-001-G1.yaml` approved, REQ-CORE-2026-001 khóa baseline (sha256 `170217b2…`). C-01/C-02 đóng; C-03 chốt tại P10; C-04 trước P22. AI không ký thay."
       - "Sửa `TheusEngine.edit()` trong `../theus/theus/engine.py`: lấy `self._core.state.version` TRƯỚC `yield`, không gọi property `self.state` sau `yield`."
       - "Thêm test hồi quy `tests/test_engine_edit_contract.py` (nâng cấp `scripts/legacy_trash/repro_edit_check.py`), assert cả Python side và Rust Core side."
-      - "Sau khi vá: chạy lại sanity, xác nhận `avg_reward != 0.0` khi `avg_wall_hit_count > 0`, `debug_q_table_size` tăng, `neural_loss` xuất hiện."
+      - "Sau khi vá: chạy lại sanity, xác nhận `avg_reward != 0.0` khi `avg_wall_hit_count > 0` và `neural_loss`/`neural_loss_avg` xuất hiện. (`debug_q_table_size` đã DEPRECATED trong V3 — xem REQ-CORE-2026-001 §1.2.)"
       - "Rà soát 6 call-site `engine.edit()` trong `src/agents/rl_agent.py` (dòng 93, 144, 158, 225, 298, 326)."
     sdd_note: "Chạy như chu kỳ SDD-2026-001 (P01 → … → G9); APR G7 phải liệt kê path cross-repo `../theus/`."
 
@@ -101,19 +115,35 @@ priorities:
       - "Chạy `bash scripts/ci/check_sdd_v3_state.sh` và `bash scripts/ci/check_process_standards.sh` trong CI."
 
 next_allowed_action:
-  process: P01-REQ
+  process: P04-ADR
   run_id: null
+  gate: G1 (approved)
+  actor: Executor (AI coding agent)
   preconditions:
     - "OCAP/FEEDBACK đang clear."
-    - "Nạp context theo AGENTS.md §6.2."
-    - "Mở run R0 + xác minh input binding (INC-032) + instantiate standard R2 trước hoạt động đầu tiên."
+    - "G1 approved: GATE-SDD-2026-001-G1.yaml (sha256 0c0f482b…), approver_id human:do-huy-hoang."
+    - "REQ-CORE-2026-001 là baseline bất biến (sha256 170217b2…); không sửa tại chỗ."
+    - "C-03 acknowledged (chốt wording tại P10); C-04 trước P22."
   forbidden:
+    - "Không sửa tại chỗ REQ-CORE-2026-001.md hoặc REVIEW-REQ-* (tạo revision mới nếu cần)."
     - "Không sửa code (kể cả `../theus/`) trước G7/APR."
-    - "Không tự ký Gate/APR."
-    - "Không sửa ngược INC-032/INC-031 đã phát hành; tạo revision mới nếu cần."
+    - "Không tự ký Gate/APR bởi AI; không tự reset OCAP counter."
+    - "Không thay đổi scope/AC đã ký ở G1 trong P04-ADR."
+    - "Không sửa ngược INC-032/INC-031 đã phát hành; dùng amendment/revision."
 
 artifacts:
   - {id: INC-032, path: Documents/Incidents/INC-032_EngineEdit_Silent_Rollback.md, status: open}
+  - {id: REQ-CORE-2026-001, path: Documents/Requirements/REQ-CORE-2026-001.md, status: Draft_reviewed, sha256: 170217b266e009cc09672bd2870ef7e88120df19dcb05c208142894bc900dbf1}
+  - {id: RUN-P01-002, path: Process/P01-REQ/RUNS/RUN-SDD-2026-001-P01-002.yaml, status: completed_reviewed}
+  - {id: REVIEW-REQ-CORE-2026-001, path: Documents/QA/Reports/REVIEW-REQ-CORE-2026-001.md, status: PASS_WITH_CONDITIONS, sha256: f6606bb165c76b79ca4ab0f2f2443b795c5de48812cad9c5f31658dfcbe2d6c0}
+  - {id: RUN-P02-001, path: Process/P02-REQ-REVIEW/RUNS/RUN-SDD-2026-001-P02-001.yaml, status: completed, verdict: PASS_WITH_CONDITIONS}
+  - {id: RUN-P02-001-STANDARD, path: Process/P02-REQ-REVIEW/RUNS/RUN-SDD-2026-001-P02-001-STANDARD.yaml, status: frozen, sha256: 77a8560e9fe3c8aef180fa455fa9748165b1eeca8b233a76789294ace2c6555d}
+  - {id: GATE-SDD-2026-001-G1, path: Documents/Approvals/GATE-SDD-2026-001-G1.yaml, status: approved, sha256: 0c0f482bc8cac551ff32f8a6aa399b696b0681554431d51296bb03cb8541404b}
+  - {id: AMEND-EA-METRIC-SEMANTICS-2026-001, path: Documents/Approvals/AMEND-EA-METRIC-SEMANTICS-2026-001.yaml, status: approved_by_human, sha256: b67e5173266e4252027483274a1ac01f244c634c76bf55dd28e9fead4ae96ec3}
+  - {id: RUN-P03-001, path: Process/P03-G1/RUNS/RUN-SDD-2026-001-P03-001.yaml, status: completed, verdict: approved}
+  - {id: RUN-P03-001-STANDARD, path: Process/P03-G1/RUNS/RUN-SDD-2026-001-P03-001-STANDARD.yaml, status: frozen, sha256: 4f6c1056bb2e1304ae7b0df0b99556359bf3d58e0f9e3c5a53cc94d870250ef2}
+  - {id: RUN-P01-002-STANDARD, path: Process/P01-REQ/RUNS/RUN-SDD-2026-001-P01-002-STANDARD.yaml, status: frozen, sha256: d25855386e3766d84273f553e1aaf9b9608b68dea95700b1446e5071048236cf}
+  - {id: RUN-P01-001, path: Process/P01-REQ/RUNS/RUN-SDD-2026-001-P01-001.yaml, status: invalid_pre_instantiate}
   - {id: INC-031, path: Documents/Incidents/INC-031_ContextDomainAlias_EpisodeCounter_Freeze.md, status: resolved}
   - {id: PROJECT_STATE, path: PROJECT_STATE.yaml}
   - {id: SDD-PORT-2026-001, path: Documents/Approvals/SDD-PORT-2026-001.yaml, status: approved}
@@ -136,16 +166,20 @@ document:
         - type: list
           items:
             - {kind: key_value, key: Version, value: "`v2.1.0`"}
-            - {kind: key_value, key: SDD cycle, value: "`SDD-2026-001` — `not_started`, process `P01-REQ`"}
+            - {kind: key_value, key: SDD cycle, value: "`SDD-2026-001` — `in_progress`, process `P03-G1` (`completed`, verdict `approved`, run `RUN-SDD-2026-001-P03-001`); next `P04-ADR` (ready)"}
             - {kind: key_value, key: Blocker, value: "`INC-032` (critical) — `engine.edit()` rollback write; metrics không có nghĩa"}
             - {kind: key_value, key: OCAP/FEEDBACK, value: "`clear` / `clear`"}
+            - {kind: key_value, key: P02 verdict, value: "`PASS_WITH_CONDITIONS` — 0 BLOCKER/0 HIGH; 2 MEDIUM (C-01 metrics D01, C-02 EA-METRIC-SEMANTICS), 2 LOW (C-03 FR-03/AC-02, C-04 Candidate SHA)"}
+            - {kind: key_value, key: G1 gate record, value: "`Documents/Approvals/GATE-SDD-2026-001-G1.yaml` — `approved` (sha256 `0c0f482b…`, approver `human:do-huy-hoang`); REQ baseline khóa"}
+            - {kind: key_value, key: G1 decisions, value: "C-01 = thêm trường `experiment_id` (closed); C-02 = `AMEND-EA-METRIC-SEMANTICS-2026-001` (closed); C-03 = acknowledged (chốt tại P10); C-04 = trước P22"}
     - number: 2
       heading: "2. Việc tiếp theo"
       blocks:
         - type: list
           items:
-            - {kind: bullet, text: "P0: vá `edit()` + regression test + chạy lại sanity (theo chu kỳ SDD-2026-001)."}
-            - {kind: bullet, text: "P1b: sửa `p_aggregate_results` và dedupe `metrics.jsonl`."}
+            - {kind: bullet, text: "P03-G1 hoàn tất: Human đã approve `GATE-SDD-2026-001-G1.yaml`; REQ-CORE-2026-001 khóa baseline. Tiếp theo: `P04-ADR` (AI executor), không cấp quyền code tới G7/APR."}
+            - {kind: bullet, text: "P0: vá `edit()` + regression test + chạy lại sanity **chỉ sau G7/APR**."}
+            - {kind: bullet, text: "P1b: sửa `p_aggregate_results` và dedupe/rotate `metrics.jsonl` (đã vào FR-04/FR-05)."}
             - {kind: bullet, text: "P2–P4: dashboard, process contracts, pytest smoke test."}
 handoff:
   schema_version: 1.0.0
