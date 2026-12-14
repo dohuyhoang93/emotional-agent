@@ -85,15 +85,39 @@ cycle:
   id: SDD-2026-001
   name: "Pilot — vá INC-032 (TheusEngine.edit silent rollback) và phục hồi tín hiệu học"
   status: in_progress
-  current_process: P03-G1
-  current_run_id: RUN-SDD-2026-001-P03-001
-  process_status: completed
-  last_completed_process: P02-REQ-REVIEW
-  last_completed_run_id: RUN-SDD-2026-001-P02-001
-  last_completed_verdict: PASS_WITH_CONDITIONS
+  current_process: P04-ADR
+  current_run_id: RUN-SDD-2026-001-P04-001
+  process_status: completed_pending_review
+  last_completed_process: P03-G1
+  last_completed_run_id: RUN-SDD-2026-001-P03-001
+  last_completed_verdict: approved
   current_reviewer: null
   started_at: '2026-12-14T15:26:30+07:00'
-  next_process: P04-ADR
+  next_process: P05-ADR-REVIEW
+  p04_adr:
+    run_id: RUN-SDD-2026-001-P04-001
+    standard_ref: Process/P04-ADR/RUNS/RUN-SDD-2026-001-P04-001-STANDARD.yaml
+    instantiate_sha256: 2eee9e1b8b737e87918ce19b14a257ae1ada9718a49c93ed7cf3c07a9ac55d53
+    adr:
+      id: ADR-007
+      path: Documents/ADR/ADR-007_EngineEdit_WritePath_And_Metrics_Lifecycle.md
+      status: Proposed
+      revision: 2
+      sha256: 2c6764de43a77207250d5cbeae5211e9a947d982d09306d756c64d02f91a02b8
+      previous_sha256: 514699ed7d8a8853250b9aa271726644b343c832f13bd04f4ad475573b464d15
+      revision_note: 'R3.1 trước P05: thêm RC-13 + O-7; không đổi D-1..D-7.'
+    status: completed_pending_review
+    decisions:
+      - 'D-1: patch upstream ../theus/theus/engine.py + contract test hai phía; không shim vĩnh viễn.'
+      - 'D-2: writer rotate (archive + manifest) + reader dedupe theo (experiment_id, episode).'
+      - 'D-3: single-writer — thay _apply setattr bằng delta trả về ranh giới process/engine.edit().'
+      - 'D-4: p_aggregate_results outputs=domain.experiments + trả delta list mới.'
+      - 'D-5: edit() log + raise lỗi typed khi CAS/sync thất bại.'
+      - 'D-6: Candidate SHA sạch, scope = APR; tách thay đổi ngoài scope trước P22.'
+      - 'D-7: regression test ở cả hai repo, không mock ranh giới engine.'
+    risk_candidates: RC-01..RC-13
+    open_items: [O-1, O-2, O-3, O-4, O-7]
+    via_amendment: AMEND-EA-METRIC-SEMANTICS-2026-001
   p03_gate:
     run_id: RUN-SDD-2026-001-P03-001
     gate_record: Documents/Approvals/GATE-SDD-2026-001-G1.yaml
@@ -162,26 +186,26 @@ next_gate:
   requires: [P04-ADR, P05-ADR-REVIEW]
   approver: Human Architect / Project Owner
   grants_code_permission: false
-  note: "G1 đã ký; P04-ADR có thể bắt đầu. G2 chỉ họp sau khi P04 hoàn tất và P05 review xong."
+  note: "P04-ADR completed_pending_review (ADR-007 Proposed). G2 chỉ họp sau khi P05 độc lập review xong; G2 vẫn không cấp quyền code."
 
 next_process:
-  id: P04-ADR
+  id: P05-ADR-REVIEW
   gate: G1
   run_id: null
   blocked_until: null
   execution_order: >
-    G1 đã được Human ký (2026-12-14, REQ baseline bất biến sha256 170217b2…). P04-ADR có thể bắt đầu:
-    soạn ADR cho INC-032 (upstream patch vs shim, metrics rotate/dedupe, phạm vi _apply) với >= 2 phương án.
-    P04 không được tự thay đổi scope/AC đã ký ở G1; không cấp quyền code (G7/APR).
+    Reviewer độc lập (actor_id + session_id khác cmdcode-agent-fb93be41), read-only với ADR-007:
+    kiểm P1–P4, 2+ phương án, 4 nhóm tình huống, D01/D02, risk candidates, truy vết REQ/AC, và xác nhận
+    bản instantiate của P04 (instantiate 2eee9e1b…, khóa 100% P1–P4). Không sửa ADR; không ký G2.
   baseline_inputs:
+    - Documents/ADR/ADR-007_EngineEdit_WritePath_And_Metrics_Lifecycle.md
+    - Process/P04-ADR/RUNS/RUN-SDD-2026-001-P04-001.yaml
+    - Process/P04-ADR/RUNS/RUN-SDD-2026-001-P04-001-STANDARD.yaml
     - Documents/Requirements/REQ-CORE-2026-001.md
-    - Documents/QA/Reports/REVIEW-REQ-CORE-2026-001.md
     - Documents/Approvals/GATE-SDD-2026-001-G1.yaml
+    - Documents/Approvals/AMEND-EA-METRIC-SEMANTICS-2026-001.yaml
     - Process/P03-G1/RUNS/RUN-SDD-2026-001-P03-001.yaml
-    - Process/P03-G1/RUNS/RUN-SDD-2026-001-P03-001-STANDARD.yaml
-    - Process/P02-REQ-REVIEW/RUNS/RUN-SDD-2026-001-P02-001.yaml
-    - Process/P02-REQ-REVIEW/RUNS/RUN-SDD-2026-001-P02-001-STANDARD.yaml
-  still_forbidden: "Không sửa REQ/REVIEW tại chỗ; không tự ký Gate/APR; không sửa code trước G7."
+  still_forbidden: "Không sửa ADR/REQ/REVIEW tại chỗ; không tự ký Gate/APR; không sửa code trước G7."
 
 approval:
   status: pending
@@ -270,6 +294,13 @@ open_debt:
   severity: medium
   status: open
   target_cycle: SDD-2026-001
+  decision: "ADR-007 D-2 (archive + manifest, reader dedupe)"
+- id: AMD-PROPAGATION
+  area: "Controlled revision PROFILE + INC-032 theo AMD-01..AMD-04 chưa thực hiện"
+  severity: medium
+  status: open
+  due: P10-SPEC
+  source: AMEND-EA-METRIC-SEMANTICS-2026-001 (residual action của C-02)
 
 invariants:
 - ⛔ CẤM tensor/model lớn trong Domain Context không có tiền tố `heavy_`
@@ -290,4 +321,4 @@ restrictions:
 - no_metric_from_rollback
 - no_history_rewrite_of_published_results
 
-updated_at: '2026-12-14T17:12:21+07:00'
+updated_at: '2026-12-14T22:39:41+07:00'

@@ -1,0 +1,148 @@
+schema_version: 2.0.0
+artifact_type: PROCESS_STANDARD_INSTANCE
+artifact_id: RUN-SDD-2026-001-P04-001-STANDARD
+representation:
+  schema: PROCESS_STANDARD_INSTANCE_STRUCTURED
+  schema_version: 1.0.0
+  note: Bản instantiate (hoạt động 0) cho run P04-ADR; đóng băng trước hoạt động nghiệp vụ đầu tiên.
+instantiation:
+  run_id: RUN-SDD-2026-001-P04-001
+  cycle: SDD-2026-001
+  process: P04-ADR
+  activity: 0
+  instantiated_at: '2026-12-14T21:57:15+07:00'
+  instantiated_by: cmdcode-agent-fb93be41
+  frozen: true
+  standard_version: 1.0.0+run.001
+  base_standard_version: 1.0.0
+  hash_scope: 'SHA256 trên toàn bộ file sau khi thay giá trị trường instantiate_sha256 bằng null, giữ nguyên thụt lề: regex ^(\s*)instantiate_sha256:.*$ → \1instantiate_sha256: null.'
+  instantiate_sha256: 2eee9e1b8b737e87918ce19b14a257ae1ada9718a49c93ed7cf3c07a9ac55d53
+derived_from:
+  source_standard:
+    path: Process/P04-ADR/PROCESS_STANDARD.yaml
+    version: 1.0.0
+    sha256: 588d09465588b7b398de5242d2562c4170a6fd4365c09a000418ab81950fa53a
+  supreme_role:
+    - path: AGENTS.md
+      version: 3.1.1
+      sha256: c42316aedfaf3c966e72a702d5e218f52d1890442d74abb9e222dca1b8afbc84
+    - path: Governance/QGP/PROFILES/emotional-agent.yaml
+      version: 0.1.0
+      sha256: 940528b0fb7e297c033b151b5516edd98a9871d3dd172e09f4d423eec74d01f5
+    - path: Governance/QGP/DOMAIN_PACKS/snn-rl-research.md
+      version: 0.1.0
+      sha256: b620ddde85733456a2b1b72374b4ccc2f33e9c9f9eef66c98f1ef73403e9d8ca
+    - path: Governance/QGP/INPUT_DEPENDENCY_MATRIX.yaml
+      version: 0.1.0
+      sha256: 8358d09c6b0dcf6b8bc8d1a3d688b57da4af2e3a740d88f8756fb78d005fc309
+    - path: Governance/QGP/QA_GATE_PROTOCOL.md
+      version: 0.3.1
+      sha256: 6032a8cbf1d1cf67879b9c4c6a9d38903a6362dd56fcda1e2204df0b2da7db12
+    - path: Governance/QGP/GATE_MATRIX.yaml
+      version: 0.1.0
+      sha256: 10b13840ea3c0ce0183e8fd527d36d964216edf840a6b2c11dfd0603ca4d01f5
+    - path: Governance/QGP/DIMENSION_CATALOG.yaml
+      version: 0.1.0
+      sha256: 7eb3e1fe42064ba63d745bae135f7fcda9fbc16a6b5f2a66be8e99647671441f
+    - path: Governance/QGP/CHANGE_CLASS_MATRIX.yaml
+      version: 0.1.0
+      sha256: 28e14f507da66ef667fea4dd1a00dd43beb9f28d5dfd65f9349e756c687e807b
+    - path: Documents/Approvals/SDD-PORT-2026-001.yaml
+      version: SDD-PORT-2026-001
+      sha256: 0bd5bdf319eedb67bede7fab37491b0595e42a0d03fc52c4a9b1aa5c912b4152
+  upstream_gate_outputs:
+    items:
+      - id: REQ-CORE-2026-001
+        path: Documents/Requirements/REQ-CORE-2026-001.md
+        version: 1 (Approved_baseline)
+        sha256: 170217b266e009cc09672bd2870ef7e88120df19dcb05c208142894bc900dbf1
+        gate: G1 (approved, locked)
+      - id: REVIEW-REQ-CORE-2026-001
+        path: Documents/QA/Reports/REVIEW-REQ-CORE-2026-001.md
+        version: PASS_WITH_CONDITIONS
+        sha256: f6606bb165c76b79ca4ab0f2f2443b795c5de48812cad9c5f31658dfcbe2d6c0
+        gate: G1 (approved)
+      - id: GATE-SDD-2026-001-G1
+        path: Documents/Approvals/GATE-SDD-2026-001-G1.yaml
+        version: approved
+        sha256: 0c0f482bc8cac551ff32f8a6aa399b696b0681554431d51296bb03cb8541404b
+        gate: G1
+      - id: AMEND-EA-METRIC-SEMANTICS-2026-001
+        path: Documents/Approvals/AMEND-EA-METRIC-SEMANTICS-2026-001.yaml
+        version: approved_by_human
+        sha256: b67e5173266e4252027483274a1ac01f244c634c76bf55dd28e9fead4ae96ec3
+        gate: G1 (C-02)
+      - id: RUN-SDD-2026-001-P01-002
+        path: Process/P01-REQ/RUNS/RUN-SDD-2026-001-P01-002.yaml
+        version: completed_reviewed
+        sha256: 72f29ee69717098c7f6338ba8ef7430df7fa6f9a3875e63cfa88575a818f5ef5
+        gate: P02 reviewed
+      - id: RUN-SDD-2026-001-P01-002-STANDARD
+        path: Process/P01-REQ/RUNS/RUN-SDD-2026-001-P01-002-STANDARD.yaml
+        version: frozen
+        sha256: d56308c630e5d8685eae9e983777b38c7f6de4a2fb81491a74efc86ee0f7b1e5
+        instantiate_sha256: d25855386e3766d84273f553e1aaf9b9608b68dea95700b1446e5071048236cf
+        gate: none
+      - id: RUN-SDD-2026-001-P02-001
+        path: Process/P02-REQ-REVIEW/RUNS/RUN-SDD-2026-001-P02-001.yaml
+        version: completed
+        sha256: 3d534d2f4dfb7c284d47d9f6ec692506c14db105347d7463aea6c02e97a06fff
+        gate: G1 (artifact list)
+      - id: RUN-SDD-2026-001-P02-001-STANDARD
+        path: Process/P02-REQ-REVIEW/RUNS/RUN-SDD-2026-001-P02-001-STANDARD.yaml
+        version: frozen
+        sha256: cb807ccdb834b4299d5be2447d250835d326694a102134eace1dc6a9d9e7c7b2
+        instantiate_sha256: 77a8560e9fe3c8aef180fa455fa9748165b1eeca8b233a76789294ace2c6555d
+        gate: G1 (artifact list)
+      - id: RUN-SDD-2026-001-P03-001
+        path: Process/P03-G1/RUNS/RUN-SDD-2026-001-P03-001.yaml
+        version: completed
+        sha256: 8526ff067405da74d2993f6ad50116cad0ed16cfc78c696853f403f9a03fdf64
+        gate: G1
+      - id: RUN-SDD-2026-001-P03-001-STANDARD
+        path: Process/P03-G1/RUNS/RUN-SDD-2026-001-P03-001-STANDARD.yaml
+        version: frozen
+        sha256: 98a50f82a2c71d9400b57de52e1af9e3b4afb4069f17bd0315f22f3299e74963
+        instantiate_sha256: 4f6c1056bb2e1304ae7b0df0b99556359bf3d58e0f9e3c5a53cc94d870250ef2
+        gate: G1
+    all_required_present: true
+  feedback:
+    active: false
+    id: null
+  ocap:
+    active: false
+    id: null
+diff:
+  against: Process/P04-ADR/PROCESS_STANDARD.yaml @ 1.0.0
+  changes: []
+  note: >
+    Không có FEEDBACK/OCAP active; không có Gate upstream nào buộc sửa nội dung P1–P4.
+    Khác biệt duy nhất so với standard nguồn là bối cảnh đầu vào: EA-METRIC-SEMANTICS phải đọc
+    qua AMEND-EA-METRIC-SEMANTICS-2026-001 (AMD-01..AMD-04) — áp dụng ở R3, không sửa standard.
+locked_parameters:
+  coverage: 100%
+  P1:
+    locked: true
+    item_ids: [P04-P1-01, P04-P1-02, P04-P1-03]
+  P2:
+    locked: true
+    item_ids: [P04-P2-01, P04-P2-02]
+  P3:
+    locked: true
+    item_ids: [P04-P3-01, P04-P3-02, P04-P3-03, P04-P3-04]
+  P4:
+    locked: true
+    item_ids: [P04-P4-01]
+  severity_adjustments: none
+  reduction: none
+review:
+  r4_required: true
+  r4_status: pending_independent_review
+  reviewer_actor_id: null
+  reviewer_session_id: null
+  note: >
+    Với executor run, reviewer độc lập P05-ADR-REVIEW (actor_id + session_id khác executor;
+    read-only với ADR) phải xác nhận bản instantiate trước verdict PASS. Executor không tự xác nhận R4.
+inputs_ref:
+  run_file: Process/P04-ADR/RUNS/RUN-SDD-2026-001-P04-001.yaml
+  section: r1_input_binding
