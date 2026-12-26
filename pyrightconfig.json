@@ -1,0 +1,9 @@
+{
+  "venvPath": "/home/hoang/Demo/theus",
+  "venv": ".venv",
+  "pythonVersion": "3.14",
+  "pythonPlatform": "Linux",
+  "exclude": [
+    "theus_framework/**"
+  ]
+}

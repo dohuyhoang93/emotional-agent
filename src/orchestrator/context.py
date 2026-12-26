@@ -11,7 +11,7 @@ class ExperimentRun:
     parameters: Dict[str, Any]
     output_csv_path: str = ""
     status: str = "PENDING"  # PENDING, RUNNING, COMPLETED, FAILED
-    result_data: pd.DataFrame = field(default_factory=pd.DataFrame)
+    result_data: pd.DataFrame = field(default_factory=pd.DataFrame, compare=False)
 
 @dataclass
 class ExperimentDefinition:
@@ -21,11 +21,11 @@ class ExperimentDefinition:
     episodes_per_run: int
     parameters: Dict[str, Any]
     list_of_runs: List[ExperimentRun] = field(default_factory=list)
-    aggregated_data: pd.DataFrame = field(default_factory=pd.DataFrame)
+    aggregated_data: pd.DataFrame = field(default_factory=pd.DataFrame, compare=False)
     log_level: str = "info"
     
     # Runtime State (Explicit persistence)
-    runner: Any = field(default=None, repr=False)
+    runner: Any = field(default=None, repr=False, compare=False)
 
 @dataclass
 class OrchestratorGlobalContext(BaseGlobalContext):
@@ -81,7 +81,7 @@ class OrchestratorDomainContext(BaseDomainContext):
     
     # Runtime
     effective_log_level: str = "info"
-    event_bus: Optional[Any] = None  # Reference to SignalBus
+    event_bus: Optional[Any] = field(default=None, compare=False)  # Reference to SignalBus
 
     def __getitem__(self, item):
         return getattr(self, item)
@@ -96,15 +96,29 @@ class OrchestratorSystemContext(BaseSystemContext):
     """
     global_ctx: Optional[OrchestratorGlobalContext] = None
     domain_ctx: Optional[OrchestratorDomainContext] = None
-    
+
+    # [INC-031 TRUE FIX] BaseSystemContext declares `domain: Optional[BaseDomainContext] = None`
+    # but this class is always instantiated with `domain_ctx=...` (not `domain=...`).
+    # As a result, `ctx.domain` was always None, causing every process that reads
+    # `getattr(ctx.domain, 'active_experiment_episode_idx', 0)` to return 0.
+    # This property makes `ctx.domain` an alias for `ctx.domain_ctx` so all
+    # existing process code works without change.
+    @property
+    def domain(self) -> Optional[OrchestratorDomainContext]:  # type: ignore[override]
+        return self.domain_ctx
+
+    @domain.setter
+    def domain(self, value: Optional[OrchestratorDomainContext]) -> None:
+        self.domain_ctx = value
+
     @property
     def log_level(self) -> str:
         return self.domain_ctx.effective_log_level
-        
+
     @log_level.setter
     def log_level(self, value: str):
         self.domain_ctx.effective_log_level = value
-        
+
     def to_dict(self) -> dict:
         """Serialize for Rust Core Compatibility, coercing ctx keys down to expected base names"""
         base = super().to_dict()
@@ -113,3 +127,4 @@ class OrchestratorSystemContext(BaseSystemContext):
         if self.global_ctx:
             base['global'] = self.global_ctx.to_dict() if hasattr(self.global_ctx, 'to_dict') else self.global_ctx
         return base
+

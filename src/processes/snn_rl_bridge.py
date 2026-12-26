@@ -264,7 +264,8 @@ def _encode_state_to_spikes_impl(ctx: SystemContext):
 
 @process(
     inputs=['domain_ctx', 'domain_ctx.last_action', 'domain_ctx.snn_context'],
-    outputs=['domain_ctx', 'domain_ctx.snn_context'],
+    # [INC-030] Actual write is leaf-key heavy_tensors in SNN SHM, not full objects
+    outputs=['domain_ctx.snn_context.domain_ctx.heavy_tensors'],
     side_effects=[]
 )
 def modulate_snn_attention(ctx: SystemContext):
@@ -383,7 +384,8 @@ def modulate_snn_attention(ctx: SystemContext):
 
 @process(
     inputs=['domain_ctx', 'domain_ctx.snn_context'],
-    outputs=['domain_ctx', 'domain_ctx.snn_context'],
+    # [INC-030] Actual write is leaf-key heavy_tensors in SNN SHM, not full objects
+    outputs=['domain_ctx.snn_context.domain_ctx.heavy_tensors'],
     side_effects=[]
 )
 def restore_snn_attention(ctx: SystemContext):

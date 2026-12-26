@@ -110,9 +110,14 @@ def run_agent_step_pipeline(ctx: SystemContext, env_adapter=None):
     # 9. Recording
     _execute_and_merge(process_record_snn_step)
 
-    # CRITICAL: Return the full objects to ensure nested mutations are persisted.
-    # Theus Engine will merge these back into the agent's official state record.
-    return {
-        'domain_ctx': ctx.domain_ctx,
-        'domain_ctx.snn_context': ctx.domain_ctx.snn_context
-    }
+    # [INC-030 Lever 1] Return only the accumulated leaf-key delta instead of
+    # full object references. This eliminates 3 compounded O(N) operations:
+    # (1) Python dict clone, (2) FFI boundary transfer, (3) deep_merge_cow scan.
+    # All SNN tensor mutations are already applied in-place to Shared Memory via
+    # _apply_delta() above; no re-serialization through Theus engine is needed.
+    # Filter out any heavy Python objects (snn_context, env_adapter) from the delta
+    # — those are live references that are not pickle-safe and should not cross FFI.
+    _SKIP_HEAVY = {'domain_ctx', 'domain_ctx.snn_context', 'env_adapter',
+                   'heavy_tensors', 'snn_context'}
+    return {k: v for k, v in master_delta.items() if k not in _SKIP_HEAVY}
+

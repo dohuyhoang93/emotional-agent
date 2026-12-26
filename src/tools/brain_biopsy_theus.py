@@ -152,10 +152,14 @@ class BrainBiopsyTheus:
         """
         neurons = snn_ctx.domain_ctx.neurons
         
-        # Tính similarity giữa sensor và prototype vectors
         similarities = []
+        sensor_len = len(sensor_vector)
         for neuron in neurons:
-            sim = np.dot(sensor_vector, neuron.prototype_vector)
+            pvec = neuron.prototype_vector
+            # Clip to the shorter dimension to handle obs-space expansions
+            # (e.g. prototype trained on 16-dim, sensor now 18-dim)
+            min_len = min(sensor_len, len(pvec))
+            sim = np.dot(sensor_vector[:min_len], pvec[:min_len])
             similarities.append({
                 'neuron_id': neuron.neuron_id,
                 'similarity': float(sim),
@@ -165,12 +169,13 @@ class BrainBiopsyTheus:
         # Sort by similarity
         similarities.sort(key=lambda x: x['similarity'], reverse=True)
         
-        # Phân tích kênh nào được học nhiều nhất
-        channel_activations = np.zeros(16)
+        # Phân tích kênh nào được học nhiều nhất (dùng sensor_len thay vì hardcode 16)
+        channel_activations = np.zeros(sensor_len)
         for neuron in neurons:
             if neuron.fire_count > 0:
-                # Neurons active → prototype của chúng đại diện cho patterns đã học
-                channel_activations += np.abs(neuron.prototype_vector)
+                pvec = neuron.prototype_vector
+                min_len = min(sensor_len, len(pvec))
+                channel_activations[:min_len] += np.abs(pvec[:min_len])
         
         channel_activations /= max(1, sum(1 for n in neurons if n.fire_count > 0))
         
@@ -178,7 +183,7 @@ class BrainBiopsyTheus:
             'top_matching_neurons': similarities[:10],
             'channel_learning': {
                 f'channel_{i}': float(channel_activations[i])
-                for i in range(16)
+                for i in range(sensor_len)
             },
             'interpretation': {
                 'channel_0_1': 'Position (proprioception)',

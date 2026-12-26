@@ -2,7 +2,6 @@ torch
 numpy
 matplotlib
 pyyaml
-theus
-
 psutil
 pandas
+-e /home/hoang/Demo/theus

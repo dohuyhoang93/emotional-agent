@@ -25,7 +25,10 @@ def log_episode_metrics(ctx: OrchestratorSystemContext):
         except TypeError:
             metrics_history = [metrics_history]
             
-    current_episode = getattr(ctx.domain, 'active_experiment_episode_idx', 0)
+    # [INC-031 Fix A] Prefer active_experiment_episode_idx with fallback to sig_episode_counter
+    current_episode = getattr(ctx.domain, 'active_experiment_episode_idx', None)
+    if current_episode is None:
+        current_episode = getattr(ctx.domain, 'sig_episode_counter', 0)
     active_idx = getattr(ctx.domain, 'active_experiment_idx', 0)
     experiments = getattr(ctx.domain, 'experiments', [])
     

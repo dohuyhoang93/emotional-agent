@@ -1,6 +1,17 @@
 from theus.contracts import process
 from src.orchestrator.context import OrchestratorSystemContext
 
+# [INC-031 Fix D] Register the physics override at module import time, NOT inside the
+# process body.  Calling register_physics_override() inside the process executes AFTER
+# the transaction snapshot has already been taken, so the override only applies to the
+# NEXT commit — meaning the very first write to sig_episode_counter was always dropped.
+# Registering here ensures the override is in place before any transaction runs.
+try:
+    import theus_core
+    theus_core.register_physics_override("domain.sig_episode_counter", 31)
+except Exception:
+    pass
+
 @process(
     inputs=['domain_ctx', 'domain', 'domain.active_experiment_idx', 'domain.experiments', 'domain.active_experiment_episode_idx'],
     outputs=['domain.sig_episode_counter', 'domain.active_experiment_episode_idx'],
@@ -39,13 +50,6 @@ def advance_episode_index(ctx: OrchestratorSystemContext):
             if hasattr(runner, 'coordinator') and runner.coordinator:
                 for agent in runner.coordinator.agents:
                     agent.snn_ctx.global_ctx.current_episode = new_sig_counter
-    
-    # PHYSICS OVERRIDE: Cấp quyền update cho các biến signal trong Theus 3.0.36
-    try:
-        import theus_core
-        theus_core.register_physics_override("domain.sig_episode_counter", 31)
-    except Exception:
-        pass
 
     # Return StateUpdate Delta
     return {
