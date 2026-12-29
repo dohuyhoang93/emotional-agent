@@ -1,0 +1,94 @@
+diff --git a/src/agents/rl_agent.py b/src/agents/rl_agent.py
+index 160bff1..4db03e2 100644
+--- a/src/agents/rl_agent.py
++++ b/src/agents/rl_agent.py
+@@ -192,19 +192,29 @@ class RLAgent:
+         from src.processes.snn_learning_3factor_theus import process_stdp_3factor
+         from src.processes.p_dream_decoder import process_decode_dream
+         
++        from src.processes.snn_core_theus import _tick_impl
++        from src.core.snn_context_theus import sync_to_heavy_tensors, sync_from_heavy_tensors
++
+         ctx = self.rl_ctx
++        awake_td_error = ctx.domain_ctx.td_error
+         try:
+             process_inject_dream_stimulus(ctx)
++            sync_to_heavy_tensors(ctx.domain_ctx.snn_context)
+             process_hysteria_dampener(ctx)
+             process_integrate(ctx)
+             process_lateral_inhibition(ctx)
+             process_fire(ctx)
+-            apply_dream_reward(ctx)
++            reward = apply_dream_reward(ctx)
++            ctx.domain_ctx.td_error = reward['domain_ctx.intrinsic_reward']
+             process_stdp_3factor(ctx)
+             process_decode_dream(ctx)
++            sync_from_heavy_tensors(ctx.domain_ctx.snn_context)
++            _tick_impl(ctx)
+         except Exception as e:
+             import logging
+             logging.getLogger("Theus").warning(f"Dream step {time_step} failed: {e}")
++        finally:
++            ctx.domain_ctx.td_error = awake_td_error
+     
+     # _register_all_processes removed (Refactoring Phase 1.3)
+     # Reliance on engine.scan_and_register('src/processes')
+diff --git a/src/core/snn_context_theus.py b/src/core/snn_context_theus.py
+index 2493653..9b97b45 100644
+--- a/src/core/snn_context_theus.py
++++ b/src/core/snn_context_theus.py
+@@ -656,11 +656,14 @@ def sync_from_heavy_tensors(ctx: SNNSystemContext):
+          consecutive_wrong = domain.heavy_tensors.get('consecutive_wrong')
+          
+          N = len(domain.neurons)
++         weights = domain.heavy_tensors.get('weights')
+          
+          for synapse in domain.synapses:
+              if synapse.pre_neuron_id < N and synapse.post_neuron_id < N:
+                  u, v = synapse.pre_neuron_id, synapse.post_neuron_id
+                  
++                 if weights is not None:
++                     synapse.weight = float(weights[u, v])
+                  if traces is not None:
+                      synapse.trace = float(traces[u, v])
+                  if fitnesses is not None:
+diff --git a/src/orchestrator/processes/p_advance_episode.py b/src/orchestrator/processes/p_advance_episode.py
+index 28a6df8..9653292 100644
+--- a/src/orchestrator/processes/p_advance_episode.py
++++ b/src/orchestrator/processes/p_advance_episode.py
+@@ -50,6 +50,7 @@ def advance_episode_index(ctx: OrchestratorSystemContext):
+             if hasattr(runner, 'coordinator') and runner.coordinator:
+                 for agent in runner.coordinator.agents:
+                     agent.snn_ctx.global_ctx.current_episode = new_sig_counter
++                    agent.domain_ctx.current_episode = new_sig_counter
+ 
+     # Return StateUpdate Delta
+     return {
+diff --git a/src/processes/snn_composite_theus.py b/src/processes/snn_composite_theus.py
+index 495b035..78e51be 100644
+--- a/src/processes/snn_composite_theus.py
++++ b/src/processes/snn_composite_theus.py
+@@ -95,6 +95,7 @@ def process_snn_cycle(ctx: SystemContext):
+     sync_from_heavy_tensors(snn_ctx)
+ 
+     # Readout
+-    _encode_emotion_vector_impl(ctx)
++    for key, value in (_encode_emotion_vector_impl(ctx) or {}).items():
++        setattr(ctx.domain_ctx, key, value)
+     
+     return {}
+diff --git a/src/processes/snn_learning_3factor_theus.py b/src/processes/snn_learning_3factor_theus.py
+index 14630a4..237efa0 100644
+--- a/src/processes/snn_learning_3factor_theus.py
++++ b/src/processes/snn_learning_3factor_theus.py
+@@ -52,7 +52,9 @@ def _stdp_3factor_impl(ctx: SystemContext):
+     dopamine = float(np.tanh(td_error))
+     
+     # Fetch current spikes
+-    current_spikes = set(domain.spike_queue.get(domain.current_time, []))
++    ensure_heavy_tensors_initialized(snn_ctx)
++    fired = np.flatnonzero(domain.heavy_tensors['last_fire_times'] == domain.current_time)
++    current_spikes = set(fired.tolist())
+     
+     # NOTE: FAST PATH — skip toàn bộ khi không có spikes VÀ dopamine ~ 0.
+     # Không có coincidence → Hebbian = 0. Không có dopamine → Δw = 0.

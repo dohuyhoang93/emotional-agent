@@ -11,47 +11,28 @@ metadata:
   project: EMOTIONAL-AGENT
   guide_version: 3.1.1
   qgp_profile: Governance/QGP/PROFILES/emotional-agent.yaml
-  updated_at: '2026-12-14T23:03:00+07:00'
+  updated_at: '2026-12-29T13:23:47+07:00'
   supersedes: null
-  history_archive: "git log -- HANDOFF.yaml"
+  history_archive: git log -- HANDOFF.yaml
 
 current_state:
   version: v2.1.0
-  date: '2026-12-14'
-  last_agent: "CommandCode CLI agent (SDD-2026-001 / P05-ADR-REVIEW reviewer — independent, read-only)"
-  session_goal: "P05-ADR-REVIEW: thẩm định độc lập ADR-007 (rev 2); verdict PASS; handoff P06-G2"
-  status: >-
-    BLOCKED về mặt nghiên cứu — INC-032 (critical) xác nhận `engine.edit()` rollback mọi write.
-    Sanity check chạy exit 0 nhưng dữ liệu học là giả (avg_reward=0.0), KHÔNG dùng để đánh giá.
-    SDD: G1 approved, REQ-CORE-2026-001 baseline bất biến; P05-ADR-REVIEW PASS (0 BLOCKER/0 HIGH;
-    3 LOW non-blocking) trên ADR-007 rev 2. Bước tiếp theo: P06-G2 (Human ký; KHÔNG cấp quyền code).
-    Chưa có quyền code — chờ G7/APR.
+  date: '2026-12-29'
+  last_agent: Claude Code (claude-sonnet-5-6), P01 run 003
+  session_goal: Đọc RFC-009 và tiếp tục thảo luận trên máy Ubuntu khác.
+  status: TẠM DỪNG SDD-2026-001 (chờ Human xác nhận). Hướng mới đang thảo luận tại Documents/RFC/RFC-009_SNN_Memory_For_ANN.md.
+    Không ký G1 trên REQ r4. Chưa sửa mã nguồn.
   sdd_cycle:
     id: SDD-2026-001
     status: in_progress
-    current_process: P05-ADR-REVIEW
+    current_process: P02-REQ-REVIEW
     process_status: completed
-    run_id: RUN-SDD-2026-001-P05-001
-    verdict: PASS
-    next_process: P06-G2
-    next_process_blocked_until: null
-    adr: Documents/ADR/ADR-007_EngineEdit_WritePath_And_Metrics_Lifecycle.md
-    adr_sha256: 2c6764de43a77207250d5cbeae5211e9a947d982d09306d756c64d02f91a02b8
-    adr_revision: 2
-    adr_status: Proposed
-    p04_standard_instantiate_sha256: 2eee9e1b8b737e87918ce19b14a257ae1ada9718a49c93ed7cf3c07a9ac55d53
-    review_report: Documents/QA/Reports/REVIEW-ADR-007.md
-    review_report_sha256: 99c91b46f4a8ba8a5362b0380939ffe34c1078628a88213688a418fbd6ddd80e
-    p05_standard_instantiate_sha256: 03d5e3c6e1a22757dfbbe0e9b363aa8cc89e62d9b27a68eac8948c00917128fb
-    report: Documents/QA/Reports/REVIEW-REQ-CORE-2026-001.md
-    gate_record: Documents/Approvals/GATE-SDD-2026-001-G1.yaml
-    gate_status: approved
-    conditions_closed_at_g1: [C-01, C-02]
-    open_conditions: [C-03, C-04]
-    amendment: AMEND-EA-METRIC-SEMANTICS-2026-001
-    open_items: [O-1, O-2, O-3, O-4, O-7]
+    run_id: RUN-SDD-2026-001-P01-005
+    next_process: P03-G1
+    req: Documents/Requirements/REQ-CORE-2026-001-r4.md
+    req_sha256: a702a08786469577c106d7a0010db25c74a087a788ccb719760535ee0e3a4d39
   ocap: clear
-  feedback: clear
+  feedback: FBK-SDD-2026-001-001
 
 sdd_port:
   id: SDD-PORT-2026-001
@@ -88,6 +69,13 @@ priorities:
       - "Sau khi vá: chạy lại sanity, xác nhận `avg_reward != 0.0` khi `avg_wall_hit_count > 0` và `neural_loss`/`neural_loss_avg` xuất hiện. (`debug_q_table_size` đã DEPRECATED trong V3 — xem REQ-CORE-2026-001 §1.2.)"
       - "Rà soát 6 call-site `engine.edit()` trong `src/agents/rl_agent.py` (dòng 93, 144, 158, 225, 298, 326)."
     sdd_note: "Chạy như chu kỳ SDD-2026-001 (P01 → … → G9); APR G7 phải liệt kê path cross-repo `../theus/`."
+
+  - id: INC-033
+    title: "Chuỗi học đứt ngoài INC-032 — chờ Human quyết định phạm vi"
+    state: open
+    items:
+      - "Xem Documents/Incidents/INC-033_Learning_Chain_Broken.md §4; patch thử (chưa áp) ở Documents/QA/evidence/INC-033/."
+      - "Quyết định trước khi làm P07-SFMECA."
 
   - id: P1
     title: "Kiểm chứng ngữ nghĩa sanity check"
@@ -127,21 +115,15 @@ priorities:
       - "Chạy `bash scripts/ci/check_sdd_v3_state.sh` và `bash scripts/ci/check_process_standards.sh` trong CI."
 
 next_allowed_action:
-  process: P06-G2
+  process: RFC-009
   run_id: null
-  gate: G2 (architecture decision; chưa ký)
-  actor: P06-G2 executor chuẩn bị hồ sơ Gate; Human Architect ký G2
+  actor: Human Architect cùng agent
   preconditions:
-    - "OCAP/FEEDBACK đang clear."
-    - "G1 approved: GATE-SDD-2026-001-G1.yaml (sha256 0c0f482b…), approver_id human:do-huy-hoang."
-    - "REQ-CORE-2026-001 là baseline bất biến (sha256 170217b2…)."
-    - "ADR-007 rev 2 (sha256 2c6764de…) + REVIEW-ADR-007 PASS (sha256 99c91b46…) + RUN-SDD-2026-001-P05-001 đã có."
-    - "P05 instantiate 03d5e3c6… frozen; P04 instantiate 2eee9e1b… verified 100% P1–P4."
+  - Đọc Documents/RFC/RFC-009_SNN_Memory_For_ANN.md
+  - Chốt Q1, Q6, Q7 trong RFC
   forbidden:
-    - "AI không ký G2; không sửa ADR-007, REQ-CORE-2026-001, REVIEW-ADR/REVIEW-REQ hoặc baseline đã duyệt tại chỗ."
-    - "G2 KHÔNG cấp quyền code; không sửa code (kể cả `../theus/`) trước G7/APR."
-    - "Không chấp nhận rủi ro thay P07-SFMECA/P09-G3."
-    - "Không tự reset OCAP counter; không mở rộng/giảm scope hay AC đã ký ở G1."
+  - Không viết mã trước khi Human duyệt làn thử nghiệm hoặc có APR
+  - AI không ký Gate
 
 artifacts:
   - {id: INC-032, path: Documents/Incidents/INC-032_EngineEdit_Silent_Rollback.md, status: open}
@@ -170,40 +152,21 @@ artifacts:
 
 document:
   preamble:
-    - type: heading
-      level: 1
-      text: "HANDOFF — Emotional-Agent (SDD v3.1.1)"
-    - type: blockquote
-      lines:
-        - "[!NOTE]"
-        - "Đây là bản bàn giao canonical. Đọc AGENTS.md §6.2 để biết thứ tự nạp context đầu phiên."
+  - type: heading
+    level: 1
+    text: HANDOFF — Emotional-Agent (SDD v3.1.1)
+  - type: blockquote
+    lines:
+    - '[!NOTE]'
+    - Đây là bản bàn giao canonical. Đọc AGENTS.md §6.2 để biết thứ tự nạp context đầu phiên.
   sections:
-    - number: 1
-      heading: "1. Trạng thái hiện tại"
-      blocks:
-        - type: list
-          items:
-            - {kind: key_value, key: Version, value: "`v2.1.0`"}
-            - {kind: key_value, key: SDD cycle, value: "`SDD-2026-001` — `in_progress`, process `P05-ADR-REVIEW` (`completed`, run `RUN-SDD-2026-001-P05-001`); next `P06-G2` (ready, Human ký)"}
-            - {kind: key_value, key: ADR, value: "`ADR-007` rev 2 — `Proposed`, sha256 `2c6764de…`; 7 quyết định D-1..D-7 + RC-01..RC-13 cho SFMECA"}
-            - {kind: key_value, key: P04 instantiate, value: "`RUN-P04-001-STANDARD` — `frozen`, instantiate_sha256 `2eee9e1b…`, khóa 100% P1–P4; P05 đã kiểm và xác nhận"}
-            - {kind: key_value, key: P05 verdict, value: "`PASS` — 0 BLOCKER/0 HIGH/0 MEDIUM/3 LOW; report `REVIEW-ADR-007.md` sha256 `99c91b46…`; instantiate P05 `03d5e3c6…`"}
-            - {kind: key_value, key: P05 findings, value: "F-P05-01 dedupe scoping (P10); F-P05-02 A-5 vs ThreadPoolExecutor (P07→P16); F-P05-03 D-4 mang `aggregated_data` (P16)"}
-            - {kind: key_value, key: Blocker, value: "`INC-032` (critical) — `engine.edit()` rollback write; metrics không có nghĩa"}
-            - {kind: key_value, key: OCAP/FEEDBACK, value: "`clear` / `clear`"}
-            - {kind: key_value, key: P02 verdict, value: "`PASS_WITH_CONDITIONS` — 0 BLOCKER/0 HIGH; 2 MEDIUM (C-01 metrics D01, C-02 EA-METRIC-SEMANTICS), 2 LOW (C-03 FR-03/AC-02, C-04 Candidate SHA)"}
-            - {kind: key_value, key: G1 gate record, value: "`Documents/Approvals/GATE-SDD-2026-001-G1.yaml` — `approved` (sha256 `0c0f482b…`, approver `human:do-huy-hoang`); REQ baseline khóa"}
-            - {kind: key_value, key: G1 decisions, value: "C-01 = thêm trường `experiment_id` (closed); C-02 = `AMEND-EA-METRIC-SEMANTICS-2026-001` (closed); C-03 = acknowledged (chốt tại P10); C-04 = trước P22"}
-            - {kind: key_value, key: Open items, value: "O-1 revision PROFILE+INC-032 theo AMD (trước P10); O-2 C-03 wording (P10); O-3 C-04 Candidate SHA sạch (trước P22); O-4 APR liệt kê `../theus` (G7); O-7 phòng vệ RC-13 (P16)"}
-    - number: 2
-      heading: "2. Việc tiếp theo"
-      blocks:
-        - type: list
-          items:
-            - {kind: bullet, text: "P05-ADR-REVIEW hoàn tất: `REVIEW-ADR-007.md` verdict `PASS` (0 BLOCKER/0 HIGH/0 MEDIUM/3 LOW); bản instantiate P05 đã đóng băng. Tiếp theo: `P06-G2` (Human ký; **không cấp quyền code**), rồi `P07-SFMECA` (chấm RC-01..RC-13 + R-P05-01)."}
-            - {kind: bullet, text: "P0: vá `edit()` theo D-1 + regression test hai phía + chạy lại sanity **chỉ sau G7/APR**."}
-            - {kind: bullet, text: "P1b: `p_aggregate_results` outputs+delta (D-4) và rotate/dedupe `metrics.jsonl` (D-2) — vẫn theo FR-04/FR-05."}
-            - {kind: bullet, text: "P2–P4: dashboard, process contracts, pytest smoke test."}
+  - number: 1
+    heading: Trạng thái
+    text: FBK active; REQ r4 đã review; chờ Human quyết C1 và G1.
+  - number: 2
+    heading: Việc tiếp theo
+    text: G1 (Human) → P04 ADR → P05 → G2 → P07 …
+
 handoff:
   schema_version: 1.0.0
   sections: 2

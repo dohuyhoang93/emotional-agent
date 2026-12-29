@@ -1,0 +1,80 @@
+schema_version: 2.0.0
+artifact_type: RUN_RECORD
+artifact_id: RUN-SDD-2026-001-P01-003
+run:
+  run_id: RUN-SDD-2026-001-P01-003
+  cycle: SDD-2026-001
+  process: P01-REQ
+  executor: Claude Code (claude-sonnet-5-6)
+  actor_id: claude-code-9e1681f5
+  session_id: 9e1681f5-5d9c-458d-a192-6ceef2551e23
+  started_at: '2026-12-29T12:03:02+07:00'
+  status: completed_pending_review
+  mode: executor
+r1_input_binding:
+  status: verified
+  verified_at: '2026-12-29T12:03:02+07:00'
+  repo_head: 269597ab8eacba0d87d1055e888d806ed881d164
+  theus_head: b3c7ebf31b243f6cf80116ccc2c508a018773104
+  inputs:
+  - path: AGENTS.md
+    sha256: c42316aedfaf3c966e72a702d5e218f52d1890442d74abb9e222dca1b8afbc84
+  - path: PROJECT_STATE.yaml
+    sha256: 29c21ac40fba653862c104466e96d36093e945f3c2b25ce33be4900af375ebbd
+  - path: HANDOFF.yaml
+    sha256: 7dbeb79a50b4af5ce94fcd0d9e8b78c1c6c52e3878bfef5d9b20a08d7612ef63
+  - path: Governance/QGP/PROFILES/emotional-agent.yaml
+    sha256: 940528b0fb7e297c033b151b5516edd98a9871d3dd172e09f4d423eec74d01f5
+  - path: Governance/QGP/DOMAIN_PACKS/snn-rl-research.md
+    sha256: b620ddde85733456a2b1b72374b4ccc2f33e9c9f9eef66c98f1ef73403e9d8ca
+  - path: Governance/QGP/INPUT_DEPENDENCY_MATRIX.yaml
+    sha256: 8358d09c6b0dcf6b8bc8d1a3d688b57da4af2e3a740d88f8756fb78d005fc309
+  - path: Governance/QGP/QA_GATE_PROTOCOL.md
+    sha256: 6032a8cbf1d1cf67879b9c4c6a9d38903a6362dd56fcda1e2204df0b2da7db12
+  - path: Process/P01-REQ/PROCESS_STANDARD.yaml
+    sha256: dff86390385a5dd2f9098f91fb7dada5134d0500519d8636fb52e19c96ba45ec
+  - path: Documents/Feedback/FBK-SDD-2026-001-001.md
+    sha256: b10997286063a4ada5523fac36ac85de0bf7c1ae21e2e226c19a7951cf11d568
+  - path: Documents/Incidents/INC-033_Learning_Chain_Broken.md
+    sha256: 8fa98dfb5fb8b419a00e27231d9a8a8fa89ae1dad998f351d4e20ee0a891f761
+  - path: Documents/Incidents/INC-032_EngineEdit_Silent_Rollback.md
+    sha256: 83eb22714599464aa298827182886475d096c53be64e9640c8ff3c08bda04690
+  - path: Documents/Approvals/AMEND-EA-METRIC-SEMANTICS-2026-001.yaml
+    sha256: b67e5173266e4252027483274a1ac01f244c634c76bf55dd28e9fead4ae96ec3
+  - path: Documents/Requirements/REQ-CORE-2026-001.md
+    sha256: 170217b266e009cc09672bd2870ef7e88120df19dcb05c208142894bc900dbf1
+  - path: ../theus/theus/engine.py
+    sha256: 3bbdb435b4023f8a8afa66f6ce8d4e858b00b55da5e039195c729e0e42d0c36b
+r2_instantiate:
+  status: frozen
+  instantiated_at: '2026-12-29T12:03:02+07:00'
+  standard_ref: Process/P01-REQ/RUNS/RUN-SDD-2026-001-P01-003-STANDARD.yaml
+  instantiate_sha256: 9ac7e2323dba71e8dd45c56f91566f1795b4f792971c3667455c4a79748bca88
+r3_execution:
+  started_after_instantiate: true
+  completed_at: '2026-12-29T12:04:43+07:00'
+  activities:
+  - ghi feedback/in_progress và cập nhật state
+  - đo hiện trạng sau instantiate
+  - soạn REQ revision 2
+  - tính SHA256, handoff P02
+  evidence:
+  - path: Documents/QA/evidence/SDD-2026-001/REQ-r2/measure_learning_state.py
+    sha256: 3759d7878072abee5627b794c0dc0618c224341a177ea2fc8d0a2f9c03fee815
+  - path: Documents/QA/evidence/SDD-2026-001/REQ-r2/baseline.jsonl
+    sha256: a72b0f1b04dd4c0baa788c9e6faa44e71f89c88238e512783736664cb95c2287
+  - path: Documents/QA/evidence/SDD-2026-001/REQ-r2/baseline_multi_agent.txt
+    sha256: 37e3ffcb416edd09bffe980a408e91d789c86c588eba2e4350c73ebb7fe38a23
+  output_artifacts:
+  - id: REQ-CORE-2026-001
+    revision: 2
+    path: Documents/Requirements/REQ-CORE-2026-001-r2.md
+    sha256: b201b3c64e24d95e6040c6efcb76203c8e57d5145a5998d024983a3b63b359e7
+  deviations:
+  - PROJECT_STATE/HANDOFF được cập nhật một lần khi đóng run, không ghi trạng thái in_progress trung gian
+    (khác activity 1).
+  parameter_self_check: Chờ P02; executor không tự kết luận.
+r4_independent_review:
+  reviewer_actor_id: null
+  verdict: null
+  required_next: P02-REQ-REVIEW

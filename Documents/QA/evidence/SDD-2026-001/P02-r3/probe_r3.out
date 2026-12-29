@@ -1,0 +1,9 @@
+[THEUS-CORE] Loaded Version: 3.0.27(Target Env Build)
+[TheusCore] Registry GC: 19 lines read, 0 kept (19 dropped). Rewriting...
+[TheusCore] Cleanup SUCCESS. File rewritten.
+[TheusCore] Registry GC: No cleanup needed. All records alive?
+[TheusCore] Registry GC: No cleanup needed. All records alive?
+ep0: state đổi ở 100% số step (khoảng cách trung vị 1.26e-02); emotion đổi ở 2%; novelty min/max=0.320627/0.391360 std=3.72e-03
+ep1: state đổi ở 100% số step (khoảng cách trung vị 7.60e-03); emotion đổi ở 0%; novelty min/max=0.372746/0.372746 std=5.55e-17
+ep2: state đổi ở 100% số step (khoảng cách trung vị 6.34e-03); emotion đổi ở 0%; novelty min/max=0.372746/0.372746 std=5.55e-17
+ep3: state đổi ở 100% số step (khoảng cách trung vị 5.88e-03); emotion đổi ở 0%; novelty min/max=0.372746/0.372746 std=8.49e-11

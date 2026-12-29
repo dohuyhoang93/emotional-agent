@@ -1,0 +1,20 @@
+[THEUS-CORE] Loaded Version: 3.0.27(Target Env Build)
+[TheusCore] Registry GC: 19 lines read, 0 kept (19 dropped). Rewriting...
+[TheusCore] Cleanup SUCCESS. File rewritten.
+[TheusCore] Registry GC: No cleanup needed. All records alive?
+[TheusCore] Registry GC: No cleanup needed. All records alive?
+[TheusCore] Registry GC: No cleanup needed. All records alive?
+[TheusCore] Registry GC: No cleanup needed. All records alive?
+[TheusCore] Registry GC: No cleanup needed. All records alive?
+== A. AC-10 đạt trên object nhưng trọng số không đổi (kể cả khi F3 đã sửa)
+object trace_fast=1.0  tensor _fast_traces=[0. 0.]  delta_w=-0.000059 (chỉ còn weight_decay)
+== B. SOLID không được bảo vệ trong STDP (tensor syn_commit_states không cập nhật)
+commit_states matrix=[[1, 1], [1, 1]]  syn_commit_states (STDP dùng để giảm LR)=[0, 0]
+== C. assimilate chạy MỖI step: khi ancestor tồn tại, nhiễu lấn át tín hiệu học
+sau 300 step (1 episode): mean|dw|=0.055 corr(w0,w1)=0.875
+== D. ancestor ghép theo synapse_id: cùng ID là cặp (pre,post) khác nhau giữa các agent
+ID chung=963  cùng (pre,post)=0
+== E. AC-02 vẫn đạt khi mạng Q KHÔNG hề được cập nhật (bỏ optimizer.step)
+reward ep cuối=-48.13 neural_loss=0.00031557565671391785 avg_q_predicted=0.03924476355314255 network_changed=False
+== F. Học lỗi giữa chừng: pipeline vẫn chạy, AC-02 vẫn đạt (AC-07 chỉ nói lỗi sync)
+update_q_learning gọi=600 (90% lần gọi bị lỗi); steps=300 reward ep cuối=-2.22 (≠0) neural_loss=0.4857174754142761; dòng 'Error in Parallel Learning'=540

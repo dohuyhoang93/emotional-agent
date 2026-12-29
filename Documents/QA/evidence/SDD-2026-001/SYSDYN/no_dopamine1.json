@@ -1,0 +1,111 @@
+{
+ "arm": "no_dopamine",
+ "seed": 1,
+ "steps": 2400,
+ "effective": {
+  "target_fire_rate": 0.02,
+  "input_amplification_factor": 5.0,
+  "homeostasis_rate": 0.005,
+  "threshold_min": 0.01,
+  "threshold_max": 3.0,
+  "initial_threshold": 0.05,
+  "dopamine_learning_rate": 0.01,
+  "darwinism_interval": 100,
+  "use_lateral_inhibition": true,
+  "ticks_per_step": 1,
+  "num_neurons": 100,
+  "exploration_rate": 1.0
+ },
+ "reward": {
+  "ext_mean": -0.1855,
+  "intr_mean": 0.02561483668073131,
+  "novelty_mean": 0.19454141103768607,
+  "frac_intr_offsets_step": 0.0
+ },
+ "td": {
+  "mean": -0.012361070479576786,
+  "frac_negative": 0.54375,
+  "abs_mean": 0.12329032762441784
+ },
+ "net": {
+  "syn": [
+   1026,
+   1032,
+   1039,
+   1042,
+   1047,
+   1053,
+   1060,
+   1067,
+   1072
+  ],
+  "w_mean": [
+   0.503,
+   0.488,
+   0.473,
+   0.459,
+   0.445,
+   0.432,
+   0.419,
+   0.406
+  ],
+  "fired_per_step": 18.312083333333334,
+  "thr_mean": 0.055719432543652754
+ },
+ "thr_push": {
+  "pipeline.modulate_snn_attention": {
+   "calls": 2400,
+   "net": -5.669599298611729,
+   "gross": 5.70707463202416
+  },
+  "composite._hysteria_impl": {
+   "calls": 2400,
+   "net": 0.0,
+   "gross": 0.0
+  },
+  "composite._homeostasis_impl": {
+   "calls": 2400,
+   "net": 1.8047918840454713,
+   "gross": 1.8164783021857147
+  },
+  "composite._meta_homeostasis_impl": {
+   "calls": 2400,
+   "net": 1.3748902719089529,
+   "gross": 1.392284695393755
+  },
+  "pipeline.process_homeostasis": {
+   "calls": 2400,
+   "net": 1.805718741988528,
+   "gross": 1.8170919652256998
+  },
+  "pipeline.process_meta_homeostasis_fixed": {
+   "calls": 2400,
+   "net": 1.3765091799141373,
+   "gross": 1.3938630349875893
+  },
+  "pipeline.restore_snn_attention": {
+   "calls": 2399,
+   "net": -0.6860214670743119,
+   "gross": 0.6903579781992448
+  }
+ },
+ "signal_st": {
+  "cos_lag1": 0.999713122844696,
+  "cos_lag50": 0.9994069933891296,
+  "r2_position": -0.1727201394136051,
+  "r2_walls8": -0.05435498736803357
+ },
+ "signal_emo": {
+  "cos_lag1": 0.9995967149734497,
+  "cos_lag50": 0.9990537762641907,
+  "r2_position": -0.03534205197075169,
+  "r2_walls8": -0.044219801687364724
+ },
+ "neuron_rate": {
+  "min": 0.0004166666666666667,
+  "p10": 0.12133333333333333,
+  "median": 0.2,
+  "max": 0.2,
+  "ceiling": 0.2
+ }
+}

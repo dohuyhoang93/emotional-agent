@@ -1,0 +1,6 @@
+revolution ep 500 | returned keys: ['ancestor_weights'] | ancestor entries stored: 0 | triggered: False
+revolution ep 700 | returned keys: ['ancestor_weights'] | ancestor entries stored: 0 | triggered: False
+revolution ep 900 | returned keys: ['ancestor_weights'] | ancestor entries stored: 0 | triggered: False
+social round 1 | learner synapses: 1036 | duplicate pairs: 10
+social round 2 | learner synapses: 1046 | duplicate pairs: 20
+social round 3 | learner synapses: 1056 | duplicate pairs: 30

@@ -1,0 +1,77 @@
+schema_version: 2.0.0
+artifact_type: RUN_RECORD
+artifact_id: RUN-SDD-2026-001-P02-004
+run:
+  run_id: RUN-SDD-2026-001-P02-004
+  cycle: SDD-2026-001
+  process: P02-REQ-REVIEW
+  executor: Claude subagent (claude-sonnet-5-6)
+  actor_id: claude-subagent-p02r2-7d628f63
+  session_id: 87b51f9a-8dbf-4d62-8e81-999d827df350
+  started_at: '2026-12-29T13:22:07+07:00'
+  status: completed
+  mode: reviewer
+  independence:
+    source_executor_actor_id: claude-code-9e1681f5
+    distinct_actor: true
+    distinct_session: self_assigned_id
+    harness_session_id_shared_with_executor: true
+    same_reviewer_instance_as_run_002: true
+    read_only_on_artifact: true
+r1_input_binding:
+  status: verified
+  verified_at: '2026-12-29T13:22:18+07:00'
+  inputs:
+  - {path: AGENTS.md, sha256: c42316aedfaf3c966e72a702d5e218f52d1890442d74abb9e222dca1b8afbc84, check: match}
+  - {path: PROJECT_STATE.yaml, sha256: b3a88c9b3b22a0c99ffd03f58d0b3461cca4039b6cc4c6de078bef5fe2390d2f, check: changed_after_p01_close}
+  - {path: HANDOFF.yaml, sha256: 2058a24b1071aeceefd2a2e64b9c15978bae351235d6c3d01a3da3e13516d011, check: changed_after_p01_close}
+  - {path: Governance/QGP/PROFILES/emotional-agent.yaml, sha256: 940528b0fb7e297c033b151b5516edd98a9871d3dd172e09f4d423eec74d01f5, check: match}
+  - {path: Governance/QGP/DOMAIN_PACKS/snn-rl-research.md, sha256: b620ddde85733456a2b1b72374b4ccc2f33e9c9f9eef66c98f1ef73403e9d8ca, check: match}
+  - {path: Governance/QGP/INPUT_DEPENDENCY_MATRIX.yaml, sha256: 8358d09c6b0dcf6b8bc8d1a3d688b57da4af2e3a740d88f8756fb78d005fc309, check: match}
+  - {path: Governance/QGP/QA_GATE_PROTOCOL.md, sha256: 6032a8cbf1d1cf67879b9c4c6a9d38903a6362dd56fcda1e2204df0b2da7db12, check: match}
+  - {path: Process/P01-REQ/PROCESS_STANDARD.yaml, sha256: dff86390385a5dd2f9098f91fb7dada5134d0500519d8636fb52e19c96ba45ec, check: match}
+  - {path: Documents/Feedback/FBK-SDD-2026-001-001.md, sha256: b10997286063a4ada5523fac36ac85de0bf7c1ae21e2e226c19a7951cf11d568, check: match}
+  - {path: Documents/Incidents/INC-033_Learning_Chain_Broken.md, sha256: 8fa98dfb5fb8b419a00e27231d9a8a8fa89ae1dad998f351d4e20ee0a891f761, check: match}
+  - {path: Documents/Incidents/INC-032_EngineEdit_Silent_Rollback.md, sha256: 83eb22714599464aa298827182886475d096c53be64e9640c8ff3c08bda04690, check: match}
+  - {path: Documents/Approvals/AMEND-EA-METRIC-SEMANTICS-2026-001.yaml, sha256: b67e5173266e4252027483274a1ac01f244c634c76bf55dd28e9fead4ae96ec3, check: match}
+  - {path: Documents/Requirements/REQ-CORE-2026-001.md, sha256: 170217b266e009cc09672bd2870ef7e88120df19dcb05c208142894bc900dbf1, check: match}
+  - {path: Documents/Requirements/REQ-CORE-2026-001-r2.md, sha256: b201b3c64e24d95e6040c6efcb76203c8e57d5145a5998d024983a3b63b359e7, check: match}
+  - {path: Documents/QA/Reports/REVIEW-REQ-CORE-2026-001-r2.md, sha256: 5ab035e0ad5e0f66566bb270489cf1175510cdd46870b5cb6c7b975b12356234, check: match}
+  - {path: Documents/Incidents/INC-033_Addendum_01.md, sha256: ab739e0e3cd6a38c99107cc64d195aca94554d384b4eca2d3b5a0fe41f14c578, check: match}
+  - {path: Process/P02-REQ-REVIEW/RUNS/RUN-SDD-2026-001-P02-002.yaml, sha256: 5c09b9a2de06a3035fa693f7111142453d8d9739ea095bc2d3a5d1a8f2b3e709, check: match}
+  - {path: Documents/Requirements/REQ-CORE-2026-001-r3.md, sha256: 0cc9df58482c5f38fd3db50d82aee8ba8d4e53aabd12b2de61934407658656cf, check: match}
+  - {path: Documents/QA/Reports/REVIEW-REQ-CORE-2026-001-r3.md, sha256: 7e6c1f9d760545180da5f701a7dd1bbb3f75b528aa6510b1ea78918723d62331, check: match}
+  - {path: Process/P02-REQ-REVIEW/RUNS/RUN-SDD-2026-001-P02-003.yaml, sha256: 2b9ac19dc152f33ccfac4254ca6dce73e83eae0d705c18aa998099e08c619450, check: match}
+  - {path: ../theus/theus/engine.py, sha256: 3bbdb435b4023f8a8afa66f6ce8d4e858b00b55da5e039195c729e0e42d0c36b, check: match}
+  - {path: Documents/Requirements/REQ-CORE-2026-001-r4.md, sha256: a702a08786469577c106d7a0010db25c74a087a788ccb719760535ee0e3a4d39, check: match}
+  - {path: Process/P01-REQ/RUNS/RUN-SDD-2026-001-P01-005.yaml, sha256: 11d52f665388321d54121ed8c5e6390526c2137ee664f029a84028c9a0984e64, check: recorded}
+  - {path: Process/P01-REQ/RUNS/RUN-SDD-2026-001-P01-005-STANDARD.yaml, sha256: ed6716d2d5a4a82d086c802d2f185ba4e436bb6eaa8d592ee4664452ceef586f, check: recorded}
+  - {path: Process/P02-REQ-REVIEW/PROCESS_STANDARD.yaml, sha256: 1530d2f00f8d261ee5752446220f3cd5dd0d82ca033e2278e3210320dbd29832, check: recorded}
+r2_instantiate:
+  status: frozen
+  instantiated_at: '2026-12-29T13:22:18+07:00'
+  standard_ref: Process/P02-REQ-REVIEW/RUNS/RUN-SDD-2026-001-P02-004-STANDARD.yaml
+  instantiate_sha256: 29dbe1e1120c38e3df3456abafb10d206606a2b432d57c5597e36919a8379a0b
+r3_execution:
+  started_after_instantiate: true
+  completed_at: '2026-12-29T13:23:24+07:00'
+  activities:
+  - delta review diff r3 sang r4
+  - R4 kiểm bản instantiate P01 run 005
+  - phát hành report
+  evidence: []
+  output_artifacts:
+  - {id: REVIEW-REQ-CORE-2026-001-r4, path: Documents/QA/Reports/REVIEW-REQ-CORE-2026-001-r4.md, sha256: 01724a9271be9b1b7f8c5f3d4b0e92cc5078f68403263279d846c6c144dc11b9}
+  verdict: PASS_WITH_CONDITIONS
+  verdict_basis: {blocker: 0, high: 0, medium: 0, low: 3}
+  conditions: [C1]
+  conditions_close_before: G1_signature
+r4_independent_review:
+  mode: self_confirm_review_run
+  reviewer_actor_id: claude-subagent-p02r2-7d628f63
+  standard_instantiate_sha256: 29dbe1e1120c38e3df3456abafb10d206606a2b432d57c5597e36919a8379a0b
+  parameters_locked: 100%
+  verdict: confirmed
+handoff:
+  next_process_id: P03-G1
+  gate_g1_ready: after_conditions_closed

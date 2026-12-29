@@ -1,0 +1,63 @@
+schema_version: 2.0.0
+artifact_type: PROCESS_STANDARD_INSTANCE
+artifact_id: RUN-SDD-2026-001-P02-002-STANDARD
+instantiation:
+  run_id: RUN-SDD-2026-001-P02-002
+  cycle: SDD-2026-001
+  process: P02-REQ-REVIEW
+  activity: 0
+  instantiated_at: '2026-12-29T13:07:49+07:00'
+  instantiated_by: claude-subagent-p02r2-7d628f63
+  frozen: true
+  standard_version: 1.0.0+run.002
+  base_standard_version: 1.0.0
+  hash_scope: SHA256 toàn file sau khi thay giá trị instantiate_sha256 bằng null
+  instantiate_sha256: ba40f436c0791800c1036b3842b919eaac0418ab7f3eaba683611a8970e0f0b9
+derived_from:
+  inputs:
+  - {path: Documents/Requirements/REQ-CORE-2026-001-r2.md, sha256: b201b3c64e24d95e6040c6efcb76203c8e57d5145a5998d024983a3b63b359e7, check: match}
+  - {path: Process/P01-REQ/RUNS/RUN-SDD-2026-001-P01-003.yaml, sha256: 169fd10dc4723bc594a4a4b6ecc615b66013567025c95bfe65c9df1b3ce7bf25, check: recorded}
+  - {path: Process/P01-REQ/RUNS/RUN-SDD-2026-001-P01-003-STANDARD.yaml, sha256: e2df5b232121780ed8c2f734c759c40492667ba2202ca7341a216e74c72841d2, check: recorded}
+  - {path: Process/P01-REQ/PROCESS_STANDARD.yaml, sha256: dff86390385a5dd2f9098f91fb7dada5134d0500519d8636fb52e19c96ba45ec, check: match}
+  - {path: Process/P02-REQ-REVIEW/PROCESS_STANDARD.yaml, sha256: 1530d2f00f8d261ee5752446220f3cd5dd0d82ca033e2278e3210320dbd29832, check: recorded}
+  - {path: Documents/Feedback/FBK-SDD-2026-001-001.md, sha256: b10997286063a4ada5523fac36ac85de0bf7c1ae21e2e226c19a7951cf11d568, check: match}
+  - {path: Documents/Incidents/INC-033_Learning_Chain_Broken.md, sha256: 8fa98dfb5fb8b419a00e27231d9a8a8fa89ae1dad998f351d4e20ee0a891f761, check: match}
+  - {path: Documents/Incidents/INC-032_EngineEdit_Silent_Rollback.md, sha256: 83eb22714599464aa298827182886475d096c53be64e9640c8ff3c08bda04690, check: match}
+  - {path: Documents/Requirements/REQ-CORE-2026-001.md, sha256: 170217b266e009cc09672bd2870ef7e88120df19dcb05c208142894bc900dbf1, check: match}
+  - {path: Documents/Approvals/AMEND-EA-METRIC-SEMANTICS-2026-001.yaml, sha256: b67e5173266e4252027483274a1ac01f244c634c76bf55dd28e9fead4ae96ec3, check: match}
+  - {path: AGENTS.md, sha256: c42316aedfaf3c966e72a702d5e218f52d1890442d74abb9e222dca1b8afbc84, check: match}
+  - {path: Governance/QGP/PROFILES/emotional-agent.yaml, sha256: 940528b0fb7e297c033b151b5516edd98a9871d3dd172e09f4d423eec74d01f5, check: match}
+  - {path: Governance/QGP/DOMAIN_PACKS/snn-rl-research.md, sha256: b620ddde85733456a2b1b72374b4ccc2f33e9c9f9eef66c98f1ef73403e9d8ca, check: match}
+  - {path: Governance/QGP/INPUT_DEPENDENCY_MATRIX.yaml, sha256: 8358d09c6b0dcf6b8bc8d1a3d688b57da4af2e3a740d88f8756fb78d005fc309, check: match}
+  - {path: Governance/QGP/QA_GATE_PROTOCOL.md, sha256: 6032a8cbf1d1cf67879b9c4c6a9d38903a6362dd56fcda1e2204df0b2da7db12, check: match}
+  - {path: PROJECT_STATE.yaml, sha256: 7ca90da3cc96dc38d4cb82aa6f8ceb2341bccbae02f9cfaf143e9361db647b28, check: recorded}
+  - {path: HANDOFF.yaml, sha256: 117267d6b72860eb052f1855988faa3457390be76620b94d63ffcc83005f78b5, check: recorded}
+  feedback: {active: true, id: FBK-SDD-2026-001-001}
+  ocap: {active: false, id: null}
+  upstream_gate_outputs: Không có gate trước P02 (gate_required null); G1 cũ hết hiệu lực theo FBK §4.
+diff:
+  against: PROCESS_STANDARD.yaml@1.0.0 và bản instantiate P02 run.001
+  changes:
+  - Review revision 2 của REQ.
+  - 'Bổ sung cách kiểm theo nguyên nhân FBK §2.2: thách thức độ phủ mục tiêu so với AC bằng cách tự đọc mã nguồn các cơ chế học và đo lại trên bản sao, không chỉ đối chiếu trích dẫn của REQ.'
+  - Với mỗi AC, kiểm khả năng đạt trong khi hành vi vẫn hỏng, khả năng đo, tính khả thi và việc khóa giải pháp.
+  - Kiểm R4 bản instantiate của executor P01 run.003.
+  - 'Stop condition feedback.status == blocked: P02 là bước khắc phục thứ 2 ghi trong FBK §4 nên được chạy; Human xác nhận tại G1.'
+locked_parameters:
+  coverage: 100%
+  P1: {locked: true, item_ids: [P02-P1-01, P02-P1-02, P02-P1-03]}
+  P2: {locked: true, item_ids: [P02-P2-01]}
+  P3: {locked: true, item_ids: [P02-P3-01, P02-P3-02]}
+  P4: {locked: true, item_ids: [P02-P4-01]}
+  severity_adjustments: none
+  reduction: none
+review:
+  r4_required: true
+  r4_mode: self_confirm_review_run
+  r4_status: self_confirmed
+  reviewer_actor_id: claude-subagent-p02r2-7d628f63
+  reviewer_session_id: 7d628f63-4f66-4a24-9c40-cebef485eda1
+  independence_disclosure: >
+    Reviewer là subagent do executor P01 khởi tạo (chủ repo đồng ý), context riêng, không kế thừa
+    hội thoại của executor. Biến môi trường CLAUDE_CODE_SESSION_ID của harness vẫn là phiên cha
+    (9e1681f5-…); session_id ở trên do reviewer tự sinh. Cùng model với executor.

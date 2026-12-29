@@ -1,0 +1,25 @@
+--- a/theus/engine.py
++++ b/theus/engine.py
+@@ -1402,6 +1402,9 @@
+             with engine.edit() as ctx:
+                 ctx.domain.counter = 999
+         """
++        # INC-032: capture the version BEFORE the caller mutates, without the syncing `state` property
++        current_ver = self._core.state.version if hasattr(self, "_core") else 0
++
+         # 1. Yield the Context (not self)
+         yield self._context
+ 
+@@ -1411,12 +1414,6 @@
+             try:
+                 # We only sync 'domain' and 'global' from context
+                 # This is expensive (serialization) but safe for testing
+-                current_ver = 0
+-                try:
+-                    current_ver = self.state.version
+-                except:
+-                    pass
+-
+                 # Construct update payload
+                 # Note: self._context.to_dict() should return {'domain': ..., 'global': ...}
+                 # But we need to check if to_dict exists

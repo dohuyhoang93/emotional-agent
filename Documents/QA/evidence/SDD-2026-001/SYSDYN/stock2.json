@@ -1,0 +1,90 @@
+{
+ "arm": "stock",
+ "seed": 2,
+ "steps": 2096,
+ "effective": {
+  "target_fire_rate": 0.02,
+  "input_amplification_factor": 5.0,
+  "homeostasis_rate": 0.005,
+  "threshold_min": 0.01,
+  "threshold_max": 3.0,
+  "initial_threshold": 0.05,
+  "dopamine_learning_rate": 0.01,
+  "darwinism_interval": 100,
+  "use_lateral_inhibition": true,
+  "ticks_per_step": 1,
+  "num_neurons": 100,
+  "exploration_rate": 1.0
+ },
+ "reward": {
+  "ext_mean": -0.1601145038167939,
+  "intr_mean": 0.03906108741408373,
+  "novelty_mean": 0.32185417943888195,
+  "frac_intr_offsets_step": 0.0014312977099236641
+ },
+ "td": {
+  "mean": 0.00706639583222568,
+  "frac_negative": 0.5004770992366412,
+  "abs_mean": 0.1375257236694647
+ },
+ "net": {
+  "syn": [
+   1026,
+   1035,
+   1039,
+   1046,
+   1052,
+   1058,
+   1064,
+   1067
+  ],
+  "w_mean": [
+   0.503,
+   0.502,
+   0.502,
+   0.501,
+   0.495,
+   0.5,
+   0.499
+  ],
+  "fired_per_step": 18.747614503816795,
+  "thr_mean": 0.055640910995612275
+ },
+ "thr_push": {
+  "pipeline.modulate_snn_attention": {
+   "calls": 2096,
+   "net": -4.869257192284749,
+   "gross": 4.905666226073663
+  },
+  "composite._hysteria_impl": {
+   "calls": 2096,
+   "net": 0.0,
+   "gross": 0.0
+  },
+  "composite._homeostasis_impl": {
+   "calls": 2096,
+   "net": 1.550697369115909,
+   "gross": 1.562231098585471
+  },
+  "composite._meta_homeostasis_impl": {
+   "calls": 2096,
+   "net": 1.1816840248066,
+   "gross": 1.1985687019187026
+  },
+  "pipeline.process_homeostasis": {
+   "calls": 2096,
+   "net": 1.5507319433514795,
+   "gross": 1.5619034168630606
+  },
+  "pipeline.process_meta_homeostasis_fixed": {
+   "calls": 2096,
+   "net": 1.1832988790119998,
+   "gross": 1.2001427790964954
+  },
+  "pipeline.restore_snn_attention": {
+   "calls": 2095,
+   "net": -0.5908521765418868,
+   "gross": 0.5950732310125204
+  }
+ }
+}

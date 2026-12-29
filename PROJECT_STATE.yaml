@@ -83,17 +83,17 @@ process_standard_policy:
 
 cycle:
   id: SDD-2026-001
-  name: "Pilot — vá INC-032 (TheusEngine.edit silent rollback) và phục hồi tín hiệu học"
+  name: Pilot — vá INC-032 (TheusEngine.edit silent rollback) và phục hồi tín hiệu học
   status: in_progress
-  current_process: P05-ADR-REVIEW
-  current_run_id: RUN-SDD-2026-001-P05-001
+  current_process: P02-REQ-REVIEW
+  current_run_id: RUN-SDD-2026-001-P02-004
   process_status: completed
-  last_completed_process: P05-ADR-REVIEW
-  last_completed_run_id: RUN-SDD-2026-001-P05-001
-  last_completed_verdict: PASS
-  current_reviewer: cmdcode-agent-p05-review
+  last_completed_process: P02-REQ-REVIEW
+  last_completed_run_id: RUN-SDD-2026-001-P02-004
+  last_completed_verdict: PASS_WITH_CONDITIONS
+  current_reviewer: subagent P02 (xem run record)
   started_at: '2026-12-14T15:26:30+07:00'
-  next_process: P06-G2
+  next_process: P03-G1
   p04_adr:
     run_id: RUN-SDD-2026-001-P04-001
     standard_ref: Process/P04-ADR/RUNS/RUN-SDD-2026-001-P04-001-STANDARD.yaml
@@ -108,15 +108,20 @@ cycle:
       revision_note: 'R3.1 trước P05: thêm RC-13 + O-7; không đổi D-1..D-7.'
     status: completed_pending_review
     decisions:
-      - 'D-1: patch upstream ../theus/theus/engine.py + contract test hai phía; không shim vĩnh viễn.'
-      - 'D-2: writer rotate (archive + manifest) + reader dedupe theo (experiment_id, episode).'
-      - 'D-3: single-writer — thay _apply setattr bằng delta trả về ranh giới process/engine.edit().'
-      - 'D-4: p_aggregate_results outputs=domain.experiments + trả delta list mới.'
-      - 'D-5: edit() log + raise lỗi typed khi CAS/sync thất bại.'
-      - 'D-6: Candidate SHA sạch, scope = APR; tách thay đổi ngoài scope trước P22.'
-      - 'D-7: regression test ở cả hai repo, không mock ranh giới engine.'
+    - 'D-1: patch upstream ../theus/theus/engine.py + contract test hai phía; không shim vĩnh viễn.'
+    - 'D-2: writer rotate (archive + manifest) + reader dedupe theo (experiment_id, episode).'
+    - 'D-3: single-writer — thay _apply setattr bằng delta trả về ranh giới process/engine.edit().'
+    - 'D-4: p_aggregate_results outputs=domain.experiments + trả delta list mới.'
+    - 'D-5: edit() log + raise lỗi typed khi CAS/sync thất bại.'
+    - 'D-6: Candidate SHA sạch, scope = APR; tách thay đổi ngoài scope trước P22.'
+    - 'D-7: regression test ở cả hai repo, không mock ranh giới engine.'
     risk_candidates: RC-01..RC-13
-    open_items: [O-1, O-2, O-3, O-4, O-7]
+    open_items:
+    - O-1
+    - O-2
+    - O-3
+    - O-4
+    - O-7
     via_amendment: AMEND-EA-METRIC-SEMANTICS-2026-001
   p05_review:
     run_id: RUN-SDD-2026-001-P05-001
@@ -136,9 +141,30 @@ cycle:
       revision: 2
       sha256: 2c6764de43a77207250d5cbeae5211e9a947d982d09306d756c64d02f91a02b8
     verdict: PASS
-    severity: {blocker: 0, high: 0, medium: 0, low: 3}
-    findings: [F-P05-01, F-P05-02, F-P05-03]
-    risk_handoff: [RC-01, RC-02, RC-03, RC-04, RC-05, RC-06, RC-07, RC-08, RC-09, RC-10, RC-11, RC-12, RC-13, R-P05-01]
+    severity:
+      blocker: 0
+      high: 0
+      medium: 0
+      low: 3
+    findings:
+    - F-P05-01
+    - F-P05-02
+    - F-P05-03
+    risk_handoff:
+    - RC-01
+    - RC-02
+    - RC-03
+    - RC-04
+    - RC-05
+    - RC-06
+    - RC-07
+    - RC-08
+    - RC-09
+    - RC-10
+    - RC-11
+    - RC-12
+    - RC-13
+    - R-P05-01
     g2_signed: false
     status: completed
   p03_gate:
@@ -147,12 +173,16 @@ cycle:
     gate_record_sha256: 0c0f482bc8cac551ff32f8a6aa399b696b0681554431d51296bb03cb8541404b
     status: approved
     decision: approved
-    approver_id: 'human:do-huy-hoang'
+    approver_id: human:do-huy-hoang
     approved_at: '2026-12-14T17:12:21+07:00'
     ai_signed: false
     decisions_recorded_at: '2026-12-14T16:36:16+07:00'
-    conditions_closed: [C-01, C-02]
-    conditions_pending: [C-03, C-04]
+    conditions_closed:
+    - C-01
+    - C-02
+    conditions_pending:
+    - C-03
+    - C-04
     amendment: AMEND-EA-METRIC-SEMANTICS-2026-001
     baseline_locked: true
     baseline_sha256: 170217b266e009cc09672bd2870ef7e88120df19dcb05c208142894bc900dbf1
@@ -165,70 +195,106 @@ cycle:
     high: 0
     medium: 2
     low: 2
-    open_conditions: [C-01, C-02, C-03, C-04]
-  pilot_note: >
-    Chu kỳ đầu tiên dùng để chứng minh quy trình 26 process/9 gate chạy được trên repo này.
-    Đầu vào là INC-032; phạm vi dự kiến chạm `../theus/theus/engine.py` nên APR ở G7 MUST
-    liệt kê path cross-repo.
+    open_conditions:
+    - C-01
+    - C-02
+    - C-03
+    - C-04
+  pilot_note: 'Chu kỳ đầu tiên dùng để chứng minh quy trình 26 process/9 gate chạy được trên repo này.
+    Đầu vào là INC-032; phạm vi dự kiến chạm `../theus/theus/engine.py` nên APR ở G7 MUST liệt kê path
+    cross-repo.
+
+    '
   signed_gates:
-    - id: G1
-      name: Requirement Approval
-      status: approved
-      decision: approved
-      approver_id: 'human:do-huy-hoang'
-      approved_at: '2026-12-14T17:12:21+07:00'
-      gate_record: Documents/Approvals/GATE-SDD-2026-001-G1.yaml
-      gate_record_sha256: 0c0f482bc8cac551ff32f8a6aa399b696b0681554431d51296bb03cb8541404b
-      baseline:
-        artifact: Documents/Requirements/REQ-CORE-2026-001.md
-        version: 1
-        sha256: 170217b266e009cc09672bd2870ef7e88120df19dcb05c208142894bc900dbf1
-        locked: true
-      grants_code_permission: false
-  gate_history_note: "G1 Requirement Approval đã được Human ký ngày 2026-12-14 (approver_id: human:do-huy-hoang)."
+  - id: G1
+    name: Requirement Approval
+    status: approved
+    decision: approved
+    approver_id: human:do-huy-hoang
+    approved_at: '2026-12-14T17:12:21+07:00'
+    gate_record: Documents/Approvals/GATE-SDD-2026-001-G1.yaml
+    gate_record_sha256: 0c0f482bc8cac551ff32f8a6aa399b696b0681554431d51296bb03cb8541404b
+    baseline:
+      artifact: Documents/Requirements/REQ-CORE-2026-001.md
+      version: 1
+      sha256: 170217b266e009cc09672bd2870ef7e88120df19dcb05c208142894bc900dbf1
+      locked: true
+    grants_code_permission: false
+  gate_history_note: 'G1 Requirement Approval đã được Human ký ngày 2026-12-14 (approver_id: human:do-huy-hoang).'
+  p01_rev2:
+    run_id: RUN-SDD-2026-001-P01-003
+    req: Documents/Requirements/REQ-CORE-2026-001-r2.md
+    sha256: b201b3c64e24d95e6040c6efcb76203c8e57d5145a5998d024983a3b63b359e7
+    status: review_pending
+  p02_review_rev2:
+    run_id: RUN-SDD-2026-001-P02-002
+    verdict: BLOCKED
+    report: Documents/QA/Reports/REVIEW-REQ-CORE-2026-001-r2.md
+    report_sha256: 5ab035e0ad5e0f66566bb270489cf1175510cdd46870b5cb6c7b975b12356234
+    independence: subagent context riêng, cùng model; CLAUDE_CODE_SESSION_ID trùng executor; chờ Human
+      xác nhận tại G1
+  p01_rev3:
+    run_id: RUN-SDD-2026-001-P01-004
+    req: Documents/Requirements/REQ-CORE-2026-001-r3.md
+    sha256: 0cc9df58482c5f38fd3db50d82aee8ba8d4e53aabd12b2de61934407658656cf
+    status: review_pending
+  p02_review_rev3:
+    run_id: RUN-SDD-2026-001-P02-003
+    verdict: PASS_WITH_CONDITIONS
+    report: Documents/QA/Reports/REVIEW-REQ-CORE-2026-001-r3.md
+    report_sha256: 7e6c1f9d760545180da5f701a7dd1bbb3f75b528aa6510b1ea78918723d62331
+  p01_rev4:
+    run_id: RUN-SDD-2026-001-P01-005
+    req: Documents/Requirements/REQ-CORE-2026-001-r4.md
+    sha256: a702a08786469577c106d7a0010db25c74a087a788ccb719760535ee0e3a4d39
+    status: review_pending
+  p02_review_rev4:
+    run_id: RUN-SDD-2026-001-P02-004
+    verdict: PASS_WITH_CONDITIONS
+    report: Documents/QA/Reports/REVIEW-REQ-CORE-2026-001-r4.md
+    report_sha256: 01724a9271be9b1b7f8c5f3d4b0e92cc5078f68403263279d846c6c144dc11b9
+    open_condition: 'C1: Human kết luận thứ tự instantiate của P01 run 005 (và xét lại run 004) trước
+      khi ký G1'
 
 last_gate:
   id: G1
   name: Requirement Approval
   status: approved
   decision: approved
-  approver_id: 'human:do-huy-hoang'
+  approver_id: human:do-huy-hoang
   approved_at: '2026-12-14T17:12:21+07:00'
   gate_record: Documents/Approvals/GATE-SDD-2026-001-G1.yaml
   gate_record_sha256: 0c0f482bc8cac551ff32f8a6aa399b696b0681554431d51296bb03cb8541404b
-  conditions_closed_at_gate: [C-01, C-02]
-  conditions_carried_forward: [C-03, C-04]
+  conditions_closed_at_gate:
+  - C-01
+  - C-02
+  conditions_carried_forward:
+  - C-03
+  - C-04
   grants_code_permission: false
+  superseded_by: FBK-SDD-2026-001-001
+  valid_as_input: false
 
 next_gate:
-  id: G2
-  process: P06-G2
-  gate_name: Architecture Decision Approval
-  status: ready_for_preparation
-  input_ready: true
-  requires: [P04-ADR, P05-ADR-REVIEW]
+  id: G1
+  process: P03-G1
+  status: awaiting_human
   approver: Human Architect / Project Owner
   grants_code_permission: false
-  note: "P05-ADR-REVIEW PASS (0 BLOCKER/0 HIGH). ADR-007 rev 2 + REVIEW-ADR-007 sẵn sàng; P06-G2 chuẩn bị hồ sơ nhưng chỉ Human ký. G2 vẫn không cấp quyền code."
+  gate_name: Requirement Approval
+  open_condition: 'C1: Human kết luận thứ tự instantiate của P01 run 005 (và xét lại run 004) trước khi
+    ký G1'
+  input: Documents/Requirements/REQ-CORE-2026-001-r4.md
+  input_sha256: a702a08786469577c106d7a0010db25c74a087a788ccb719760535ee0e3a4d39
 
 next_process:
-  id: P06-G2
-  gate: G2
+  id: P03-G1
   run_id: null
-  blocked_until: null
-  execution_order: >
-    P06-G2 chuẩn bị hồ sơ GATE-SDD-2026-001-G2.yaml ở trạng thái pending_human_signature từ
-    ADR-007 rev 2 + REVIEW-ADR-007 (PASS) + REQ baseline; Human Architect ký G2. G2 chỉ chấp nhận
-    định hướng kiến trúc, KHÔNG chấp nhận rủi ro (thuộc G3/P07-P09) và KHÔNG cấp quyền code (thuộc G7/APR).
   baseline_inputs:
-    - Documents/ADR/ADR-007_EngineEdit_WritePath_And_Metrics_Lifecycle.md
-    - Documents/QA/Reports/REVIEW-ADR-007.md
-    - Process/P05-ADR-REVIEW/RUNS/RUN-SDD-2026-001-P05-001.yaml
-    - Process/P05-ADR-REVIEW/RUNS/RUN-SDD-2026-001-P05-001-STANDARD.yaml
-    - Documents/Requirements/REQ-CORE-2026-001.md
-    - Documents/Approvals/GATE-SDD-2026-001-G1.yaml
-    - Documents/Approvals/AMEND-EA-METRIC-SEMANTICS-2026-001.yaml
-  still_forbidden: "AI không ký G2; không sửa ADR-007/REQ/REVIEW tại chỗ; không sửa code trước G7/APR."
+  - Documents/Requirements/REQ-CORE-2026-001-r4.md
+  - Documents/QA/Reports/REVIEW-REQ-CORE-2026-001-r4.md
+  requires: 'C1: Human kết luận thứ tự instantiate của P01 run 005 (và xét lại run 004) trước khi ký G1;
+    Q1, Q2, Q6, Q7; chấp nhận giới hạn độc lập'
 
 approval:
   status: pending
@@ -239,26 +305,44 @@ approval:
 ocap:
   status: clear
   active_id: null
-  parameter_counters: {}
+  parameter_counters:
+    SDD-2026-001/P01-REQ/P01-P1-02:
+      count: 1
+      severity: HIGH
+      last_run: RUN-SDD-2026-001-P01-003
+      last_violation: '2026-12-29T13:17:32+07:00'
+    SDD-2026-001/P01-REQ/P01-P3-02:
+      count: 1
+      severity: HIGH
+      last_run: RUN-SDD-2026-001-P01-003
+      last_violation: '2026-12-29T13:17:32+07:00'
   reset_ledger: []
   counter_policy:
     scope: mọi parameter_id P1–P4 của 26 process
     increment: mỗi vi phạm, mọi run
     threshold: 3
-    immediate_block_on_first: mất dữ liệu / lộ secret / vượt quyền ghi POP / sửa baseline hoặc APR trái phép
+    immediate_block_on_first: mất dữ liệu / lộ secret / vượt quyền ghi POP / sửa baseline hoặc APR trái
+      phép
     reset_authority: Human Architect via OCAP clearance
     agent_may_reset: false
     storage: PROJECT_STATE.ocap.parameter_counters
 
 feedback:
-  status: clear
-  active_id: null
-  affected_processes: []
-  root_cause_chain: []
-  policy: >
-    Khi process sau phát hiện lỗi trên output của process trước, phát hành FBK-*.md và đánh dấu
-    feedback.status=blocked lên TẤT CẢ process liên quan trước đó (không chỉ process liền trước);
-    các process bị đánh dấu phải chạy lại bằng Run mới và ký lại Gate/hash bị ảnh hưởng.
+  status: blocked
+  active_id: FBK-SDD-2026-001-001
+  affected_processes:
+  - P01-REQ
+  - P02-REQ-REVIEW
+  - P03-G1
+  - P04-ADR
+  - P05-ADR-REVIEW
+  root_cause_chain:
+  - P01 không đo đầu ra SNN
+  - P02 không thách thức độ phủ AC
+  - P03-G1 ký trên phạm vi đó
+  - P04/P05 theo phạm vi REQ
+  record: Documents/Feedback/FBK-SDD-2026-001-001.md
+  policy: Đóng khi các process bị ảnh hưởng chạy lại đạt và G1 được ký lại.
 
 process_standards:
   living: true
@@ -304,26 +388,31 @@ baseline_references:
 
 open_debt:
 - id: INC-032
-  area: "Agents / Core Interop — engine.edit() silent rollback"
+  area: Agents / Core Interop — engine.edit() silent rollback
   severity: critical
   status: open
   target_cycle: SDD-2026-001
 - id: INC-031
-  area: "Orchestrator — context domain alias"
+  area: Orchestrator — context domain alias
   severity: high
   status: resolved
 - id: METRICS-DUP
-  area: "metrics.jsonl tích lũy qua nhiều run (65 dòng / 60 unique episode)"
+  area: metrics.jsonl tích lũy qua nhiều run (65 dòng / 60 unique episode)
   severity: medium
   status: open
   target_cycle: SDD-2026-001
-  decision: "ADR-007 D-2 (archive + manifest, reader dedupe)"
+  decision: ADR-007 D-2 (archive + manifest, reader dedupe)
 - id: AMD-PROPAGATION
-  area: "Controlled revision PROFILE + INC-032 theo AMD-01..AMD-04 chưa thực hiện"
+  area: Controlled revision PROFILE + INC-032 theo AMD-01..AMD-04 chưa thực hiện
   severity: medium
   status: open
   due: P10-SPEC
   source: AMEND-EA-METRIC-SEMANTICS-2026-001 (residual action của C-02)
+- id: INC-033
+  area: Chuỗi học SNN/cảm xúc
+  severity: critical
+  status: open
+  target_cycle: SDD-2026-001
 
 invariants:
 - ⛔ CẤM tensor/model lớn trong Domain Context không có tiền tố `heavy_`
@@ -344,4 +433,5 @@ restrictions:
 - no_metric_from_rollback
 - no_history_rewrite_of_published_results
 
-updated_at: '2026-12-14T23:03:00+07:00'
+updated_at: '2026-12-29T13:23:47+07:00'
+

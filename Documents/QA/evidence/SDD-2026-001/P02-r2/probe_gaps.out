@@ -1,0 +1,14 @@
+[THEUS-CORE] Loaded Version: 3.0.27(Target Env Build)
+[TheusCore] Registry GC: 17 lines read, 0 kept (17 dropped). Rewriting...
+[TheusCore] Cleanup SUCCESS. File rewritten.
+[TheusCore] Registry GC: No cleanup needed. All records alive?
+[TheusCore] Registry GC: No cleanup needed. All records alive?
+ep0: emotion mean-cos-step=0.99820 max|dim std|=0.05392 fired_frac_end=1.00 snn_state std-over-time=0.06568 mean=0.2023
+ep1: emotion mean-cos-step=1.00000 max|dim std|=0.00000 fired_frac_end=1.00 snn_state std-over-time=0.02052 mean=0.3277
+ep2: emotion mean-cos-step=1.00000 max|dim std|=0.00000 fired_frac_end=1.00 snn_state std-over-time=0.00977 mean=0.3777
+ep3: emotion mean-cos-step=1.00000 max|dim std|=0.00000 fired_frac_end=1.00 snn_state std-over-time=0.00512 mean=0.4022
+tập nơ-ron 'từng bắn' đạt cực đại (1.00) tại step 6; vector cảm xúc đổi lần cuối ở step 6/1200; avg_reward trong SNN metrics: False
+Q-update input: emotion giống lúc chọn hành động=1193, khác=7
+prototype max abs change after 4 episodes: 3.37e-09 (clustering_rate khai báo)
+runner.config sleep_duration dùng=100 khai báo=10; checkpoint_freq dùng=50 khai báo=100
+discount_factor=0.9 learning_rate=0.1 optimizer lr=0.001

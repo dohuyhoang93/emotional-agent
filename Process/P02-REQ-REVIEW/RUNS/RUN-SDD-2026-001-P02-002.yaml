@@ -1,0 +1,82 @@
+schema_version: 2.0.0
+artifact_type: RUN_RECORD
+artifact_id: RUN-SDD-2026-001-P02-002
+run:
+  run_id: RUN-SDD-2026-001-P02-002
+  cycle: SDD-2026-001
+  process: P02-REQ-REVIEW
+  executor: Claude subagent (claude-sonnet-5-6)
+  actor_id: claude-subagent-p02r2-7d628f63
+  session_id: 7d628f63-4f66-4a24-9c40-cebef485eda1
+  started_at: '2026-12-29T13:07:09+07:00'
+  status: completed
+  mode: reviewer
+  independence:
+    source_executor_actor_id: claude-code-9e1681f5
+    source_executor_session_id: 9e1681f5-5d9c-458d-a192-6ceef2551e23
+    distinct_actor: true
+    distinct_session: self_generated_id
+    harness_session_id_shared_with_executor: true
+    separate_context: true
+    read_only_on_artifact: true
+r1_input_binding:
+  status: verified
+  verified_at: '2026-12-29T13:07:49+07:00'
+  inputs:
+  - {path: Documents/Requirements/REQ-CORE-2026-001-r2.md, sha256: b201b3c64e24d95e6040c6efcb76203c8e57d5145a5998d024983a3b63b359e7, check: match}
+  - {path: Process/P01-REQ/RUNS/RUN-SDD-2026-001-P01-003.yaml, sha256: 169fd10dc4723bc594a4a4b6ecc615b66013567025c95bfe65c9df1b3ce7bf25, check: recorded}
+  - {path: Process/P01-REQ/RUNS/RUN-SDD-2026-001-P01-003-STANDARD.yaml, sha256: e2df5b232121780ed8c2f734c759c40492667ba2202ca7341a216e74c72841d2, check: recorded}
+  - {path: Process/P01-REQ/PROCESS_STANDARD.yaml, sha256: dff86390385a5dd2f9098f91fb7dada5134d0500519d8636fb52e19c96ba45ec, check: match}
+  - {path: Process/P02-REQ-REVIEW/PROCESS_STANDARD.yaml, sha256: 1530d2f00f8d261ee5752446220f3cd5dd0d82ca033e2278e3210320dbd29832, check: recorded}
+  - {path: Documents/Feedback/FBK-SDD-2026-001-001.md, sha256: b10997286063a4ada5523fac36ac85de0bf7c1ae21e2e226c19a7951cf11d568, check: match}
+  - {path: Documents/Incidents/INC-033_Learning_Chain_Broken.md, sha256: 8fa98dfb5fb8b419a00e27231d9a8a8fa89ae1dad998f351d4e20ee0a891f761, check: match}
+  - {path: Documents/Incidents/INC-032_EngineEdit_Silent_Rollback.md, sha256: 83eb22714599464aa298827182886475d096c53be64e9640c8ff3c08bda04690, check: match}
+  - {path: Documents/Requirements/REQ-CORE-2026-001.md, sha256: 170217b266e009cc09672bd2870ef7e88120df19dcb05c208142894bc900dbf1, check: match}
+  - {path: Documents/Approvals/AMEND-EA-METRIC-SEMANTICS-2026-001.yaml, sha256: b67e5173266e4252027483274a1ac01f244c634c76bf55dd28e9fead4ae96ec3, check: match}
+  - {path: AGENTS.md, sha256: c42316aedfaf3c966e72a702d5e218f52d1890442d74abb9e222dca1b8afbc84, check: match}
+  - {path: Governance/QGP/PROFILES/emotional-agent.yaml, sha256: 940528b0fb7e297c033b151b5516edd98a9871d3dd172e09f4d423eec74d01f5, check: match}
+  - {path: Governance/QGP/DOMAIN_PACKS/snn-rl-research.md, sha256: b620ddde85733456a2b1b72374b4ccc2f33e9c9f9eef66c98f1ef73403e9d8ca, check: match}
+  - {path: Governance/QGP/INPUT_DEPENDENCY_MATRIX.yaml, sha256: 8358d09c6b0dcf6b8bc8d1a3d688b57da4af2e3a740d88f8756fb78d005fc309, check: match}
+  - {path: Governance/QGP/QA_GATE_PROTOCOL.md, sha256: 6032a8cbf1d1cf67879b9c4c6a9d38903a6362dd56fcda1e2204df0b2da7db12, check: match}
+  - {path: PROJECT_STATE.yaml, sha256: 7ca90da3cc96dc38d4cb82aa6f8ceb2341bccbae02f9cfaf143e9361db647b28, check: recorded}
+  - {path: HANDOFF.yaml, sha256: 117267d6b72860eb052f1855988faa3457390be76620b94d63ffcc83005f78b5, check: recorded}
+r2_instantiate:
+  status: frozen
+  instantiated_at: '2026-12-29T13:07:49+07:00'
+  standard_ref: Process/P02-REQ-REVIEW/RUNS/RUN-SDD-2026-001-P02-002-STANDARD.yaml
+  instantiate_sha256: ba40f436c0791800c1036b3842b919eaac0418ab7f3eaba683611a8970e0f0b9
+r3_execution:
+  started_after_instantiate: true
+  completed_at: '2026-12-29T13:15:02+07:00'
+  activities:
+  - đọc REQ, FBK, INC, QGP, mã nguồn các cơ chế học
+  - chạy lại script evidence của P01 và INC-033/multi.py trên bản sao
+  - probe độ phủ AC, checkpoint/resume, tính tái lập
+  - R4 kiểm bản instantiate P01 run 003 (hash khớp)
+  - phát hành report
+  evidence:
+  - {path: Documents/QA/evidence/SDD-2026-001/P02-r2/dream_stock_repeat.out, sha256: 3e49c301c77fd5726099334bf59966420d2329701e7c7def14db14d7c2e34fcf}
+  - {path: Documents/QA/evidence/SDD-2026-001/P02-r2/probe_ac_green.out, sha256: fb0799f63c84dfbdeecb6f86dae75ba66f97ebf9b3c9e4f8a263af33205cccf8}
+  - {path: Documents/QA/evidence/SDD-2026-001/P02-r2/probe_ac_green.py, sha256: e30b0b223ca1326c9666ce01e7b7f5eeee25da6e35f8b81e576e3f7e80111252}
+  - {path: Documents/QA/evidence/SDD-2026-001/P02-r2/probe_gaps.out, sha256: efb2b94c7f783400e5e4957e45673d33b21c6a4d934567c1b0636c195035fcb3}
+  - {path: Documents/QA/evidence/SDD-2026-001/P02-r2/probe_gaps.py, sha256: 1c0a9122fe2c44371a71fca5993a0062deca4839353c00cfe46906b3246ef42d}
+  - {path: Documents/QA/evidence/SDD-2026-001/P02-r2/probe_nfr.out, sha256: 7fe93f2353a581cc5367e0ccafab11c9645279bfe0fa146678c161c74e9f03f9}
+  - {path: Documents/QA/evidence/SDD-2026-001/P02-r2/probe_nfr.sh, sha256: 9ce972b442c437b97a129627d2dd4439bf59def47344c201a9f729d753e1836b}
+  - {path: Documents/QA/evidence/SDD-2026-001/P02-r2/probe_resume.out, sha256: 9b5d4a8207512af17a78507ca66eb697c8a0644b91ed078a7fbdf0c6a62730fe}
+  - {path: Documents/QA/evidence/SDD-2026-001/P02-r2/probe_resume.py, sha256: db067dddb2976d787e1a91721d1e743dd1b0bb51ac97ae35964297e0350a795f}
+  output_artifacts:
+  - {id: REVIEW-REQ-CORE-2026-001-r2, path: Documents/QA/Reports/REVIEW-REQ-CORE-2026-001-r2.md, sha256: 5ab035e0ad5e0f66566bb270489cf1175510cdd46870b5cb6c7b975b12356234}
+  verdict: BLOCKED
+  verdict_basis: {blocker: 1, high: 7, medium: 4, low: 4}
+  deviations:
+  - Không cập nhật Documents/QA/README.md (activity 4), PROJECT_STATE/HANDOFF (activity 5) vì ngoài quyền ghi được giao; executor cập nhật theo verdict.
+r4_independent_review:
+  mode: self_confirm_review_run
+  reviewer_actor_id: claude-subagent-p02r2-7d628f63
+  standard_instantiate_sha256: ba40f436c0791800c1036b3842b919eaac0418ab7f3eaba683611a8970e0f0b9
+  parameters_locked: 100%
+  verdict: confirmed
+handoff:
+  next_process_id: P01-REQ (run mới, revision 3)
+  p02_state_recommended: review_failed
+  gate_g1_ready: false
